@@ -12,9 +12,6 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%2310b981'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
   <title>Jaque &amp; Español — Learn Spanish Through Chess</title>
   <style>
-    /* =========================================================================
-       1. DESIGN TOKENS & RESET (100% Self-Contained Dark Slate Theme)
-       ========================================================================= */
     :root {
       --bg-app: #0f172a;
       --bg-card: #1e293b;
@@ -46,12 +43,7 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       background-color: var(--bg-app);
@@ -62,747 +54,1926 @@
       overflow-x: hidden;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; transition: transform 0.1s ease, background-color 0.15s ease; }
+    button:active { transform: scale(0.97); }
 
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    /* =========================================================================
-       2. HEADER, AUDIO BAR & TABS
-       ========================================================================= */
     .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: sticky; top: 0; z-index: 40;
       background: rgba(15, 23, 42, 0.97);
       border-bottom: 1px solid var(--border);
     }
-
-    .header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 10px 14px;
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .header-inner { max-width: 1120px; margin: 0 auto; padding: 10px 14px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, var(--emerald), var(--amber));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      color: #0f172a;
-      font-weight: 800;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; color: #0f172a; font-weight: 800; flex-shrink: 0;
     }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-
-    .stats-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--text-dim); }
+    .stats-bar { display: flex; align-items: center; gap: 6px; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      background: var(--bg-card); border: 1px solid var(--border);
     }
-
     .pill-amber { color: var(--amber); }
     .pill-emerald { color: var(--emerald); }
 
-    .status-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
+    .status-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-input);
     }
-    .status-pill.emerald { color: var(--emerald); border-color: rgba(16, 185, 129, 0.45); background: var(--emerald-bg); }
-    .status-pill.sky { color: var(--sky); border-color: rgba(56, 189, 248, 0.45); background: var(--sky-bg); }
-    .status-pill.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); background: var(--amber-bg); }
+    .status-pill.emerald { color: var(--emerald); border-color: rgba(16,185,129,0.45); background: var(--emerald-bg); }
+    .status-pill.sky { color: var(--sky); border-color: rgba(56,189,248,0.45); background: var(--sky-bg); }
+    .status-pill.amber { color: var(--amber); border-color: rgba(245,158,11,0.45); background: var(--amber-bg); }
 
-    /* Compact Audio Controls Bar */
     .audio-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(51, 65, 85, 0.6);
-      font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6); font-size: 12px;
     }
-
-    .audio-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .audio-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .segmented {
-      display: inline-flex;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 2px;
+      display: inline-flex; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 9px; padding: 2px;
     }
+    .segmented button { padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+    .segmented button.active { background: var(--amber); color: #0f172a; }
 
-    .segmented button {
-      padding: 4px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-dim);
-    }
-
-    .segmented button.active {
-      background: var(--amber);
-      color: #0f172a;
-    }
-
-    .switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .switch {
-      position: relative;
-      width: 34px;
-      height: 19px;
-      display: inline-block;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background: #334155;
-      border-radius: 999px;
-      transition: 0.2s;
-    }
-
+    .switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none; }
+    .switch { position: relative; width: 34px; height: 19px; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #334155; border-radius: 999px; transition: 0.2s; }
     .slider::before {
-      content: "";
-      position: absolute;
-      height: 13px;
-      width: 13px;
-      left: 3px;
-      bottom: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.2s;
+      content: ""; position: absolute; height: 13px; width: 13px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
     }
+    .switch input:checked + .slider { background: var(--emerald); }
+    .switch input:checked + .slider::before { transform: translateX(15px); }
 
-    .switch input:checked + .slider {
-      background: var(--emerald);
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(15px);
-    }
-
-    /* Tab Navigation */
-    .tabs-nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .tabs-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .tab-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 4px;
     }
+    .tab-btn.active { background: var(--emerald); color: #0f172a; border-color: var(--emerald); }
+    .tab-badge { background: rgba(15, 23, 42, 0.25); padding: 1px 6px; border-radius: 999px; font-size: 11px; }
 
-    .tab-btn.active {
-      background: var(--emerald);
-      color: #0f172a;
-      border-color: var(--emerald);
-    }
-
-    .tab-badge {
-      background: rgba(15, 23, 42, 0.25);
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 11px;
-    }
-
-    /* =========================================================================
-       3. MAIN LAYOUT, CARDS & CONTROLS
-       ========================================================================= */
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    .play-grid, .tactics-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-
+    .container { max-width: 1120px; margin: 0 auto; padding: 12px; }
+    .play-grid, .tactics-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
     @media (min-width: 880px) {
-      .play-grid {
-        grid-template-columns: minmax(340px, 460px) 1fr;
-        gap: 18px;
-      }
-      .tactics-grid {
-        grid-template-columns: minmax(320px, 440px) 1fr;
-        gap: 18px;
-      }
+      .play-grid { grid-template-columns: minmax(340px, 460px) 1fr; gap: 18px; }
+      .tactics-grid { grid-template-columns: minmax(320px, 440px) 1fr; gap: 18px; }
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .card-sub { font-size: 12px; color: var(--text-dim); }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 700;
-      min-height: 38px;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      min-height: 32px;
-      border-radius: 8px;
-    }
-
-    .btn-primary {
-      background: var(--emerald);
-      color: #0f172a;
-    }
-
-    .btn-amber {
-      background: var(--amber);
-      color: #0f172a;
-    }
-
-    .btn-secondary {
-      background: var(--bg-card-alt);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; min-height: 38px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+    .btn-primary { background: var(--emerald); color: #0f172a; }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .btn-secondary { background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border); }
 
     .input-field {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 14px;
-      color: var(--text-main);
-      outline: none;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; color: var(--text-main); outline: none;
     }
-    .input-field:focus {
-      border-color: var(--emerald);
-    }
+    .input-field:focus { border-color: var(--emerald); }
 
-    /* =========================================================================
-       4. BULLETPROOF CHESSBOARD & HORIZONTAL EVAL BAR
-       ========================================================================= */
-    .board-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
+    .board-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .turn-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; background: var(--bg-card-alt); border: 1px solid var(--border);
     }
+    .turn-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); }
 
-    .turn-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--emerald);
-    }
-
-    /* Horizontal Evaluation Bar (Always 100% width above board) */
     .eval-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      width: 100%;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; width: 100%;
     }
-
     .eval-score {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 800;
-      min-width: 48px;
-      text-align: center;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--bg-card);
-      color: var(--text-main);
-      flex-shrink: 0;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+      min-width: 48px; text-align: center; padding: 2px 6px; border-radius: 6px;
+      background: var(--bg-card); color: var(--text-main); flex-shrink: 0;
     }
-
-    .eval-bar-track {
-      flex: 1;
-      height: 14px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border-light);
-    }
-
-    .eval-bar-white {
-      height: 100%;
-      width: 50%;
-      background: linear-gradient(90deg, #e2e8f0, #ffffff);
-      transition: width 0.35s ease;
-    }
+    .eval-bar-track { flex: 1; height: 14px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid var(--border-light); }
+    .eval-bar-white { height: 100%; width: 50%; background: linear-gradient(90deg, #e2e8f0, #ffffff); transition: width 0.35s ease; }
 
     .best-line-strip {
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
+      margin-bottom: 10px; padding: 8px 10px; border-radius: 9px;
+      background: var(--bg-card-alt); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted);
     }
 
-    /* Guaranteed-Visible 8x8 Chessboard */
     .chess-board {
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      border: 2px solid #475569;
-      border-radius: 8px;
-      overflow: hidden;
-      user-select: none;
-      touch-action: manipulation;
-      background-color: var(--sq-dark);
+      width: 100%; max-width: 420px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+      border: 2px solid #475569; border-radius: 8px; overflow: hidden;
+      user-select: none; touch-action: manipulation; background-color: var(--sq-dark);
     }
-
     .sq {
-      aspect-ratio: 1 / 1;
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      user-select: none;
-      cursor: pointer;
+      aspect-ratio: 1 / 1; min-height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; user-select: none; cursor: pointer;
     }
-
     .sq.light { background-color: var(--sq-light); }
     .sq.dark { background-color: var(--sq-dark); }
     .sq.selected { background-color: var(--sq-selected) !important; }
-
-    .sq.last-move::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--sq-last);
-      pointer-events: none;
-    }
-
+    .sq.last-move::before { content: ""; position: absolute; inset: 0; background: var(--sq-last); pointer-events: none; }
     .sq.legal-hint::after {
-      content: "";
-      position: absolute;
-      width: 30%;
-      height: 30%;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.38);
-      pointer-events: none;
-      z-index: 3;
+      content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.38); pointer-events: none; z-index: 3;
     }
+    .piece { position: relative; z-index: 2; font-size: clamp(22px, 6.6vw, 36px); line-height: 1; pointer-events: none; }
+    .piece.white { color: #ffffff; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 1px #000, -1px 0 1px #000; }
+    .piece.black { color: #111827; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65); }
 
-    .piece {
-      position: relative;
-      z-index: 2;
-      font-size: clamp(22px, 6.6vw, 36px);
-      line-height: 1;
-      pointer-events: none;
-    }
-
-    .piece.white {
-      color: #ffffff;
-      text-shadow: 0 1px 2px #000000, 0 0 3px #000000, 1px 0 1px #000000, -1px 0 1px #000000;
-    }
-
-    .piece.black {
-      color: #111827;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
-    }
-
-    .coord-file, .coord-rank {
-      position: absolute;
-      font-size: 10px;
-      font-weight: 800;
-      pointer-events: none;
-      z-index: 1;
-      line-height: 1;
-    }
+    .coord-file, .coord-rank { position: absolute; font-size: 10px; font-weight: 800; pointer-events: none; z-index: 1; line-height: 1; }
     .coord-file { bottom: 2px; right: 3px; }
     .coord-rank { top: 2px; left: 3px; }
     .sq.light .coord-file, .sq.light .coord-rank { color: #7c5230; }
     .sq.dark .coord-file, .sq.dark .coord-rank { color: #f6e7cb; }
 
-    /* Non-Blocking SRS Gate Banner (Placed BELOW board so board is NEVER hidden) */
     .srs-gate-panel {
-      margin-top: 12px;
-      background: var(--bg-card-alt);
-      border: 1.5px solid var(--amber);
-      border-radius: 12px;
-      padding: 12px;
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      margin-top: 12px; background: var(--bg-card-alt); border: 1.5px solid var(--amber);
+      border-radius: 12px; padding: 12px; transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
+    .srs-gate-panel.pulse-highlight { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55); transform: scale(1.01); }
 
-    .srs-gate-panel.pulse-highlight {
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55);
-      transform: scale(1.01);
-    }
-
-    /* =========================================================================
-       5. MOVE INPUT, PHONETICS & COACH COMMENTARY
-       ========================================================================= */
-    .move-input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
+    .move-input-row { display: flex; gap: 8px; margin-top: 8px; }
     .feedback-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
+    .feedback-emerald { background: var(--emerald-bg); border: 1px solid rgba(16,185,129,0.4); color: #a7f3d0; }
+    .feedback-amber { background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.4); color: #fde68a; }
+    .feedback-red { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; }
 
-    .feedback-emerald {
-      background: var(--emerald-bg);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #a7f3d0;
-    }
+    .phonetic-text { font-family: var(--font-mono); color: var(--emerald); font-weight: 700; font-size: 12px; }
+    .drawer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 
-    .feedback-amber {
-      background: var(--amber-bg);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-    }
+    .pron-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+    @media (min-width: 480px) { .pron-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .pron-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .pron-item { background: var(--bg-card-alt); border: 1px solid var(--border); border-radius: 9px; padding: 7px 8px; text-align: left; }
 
-    .feedback-red {
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-    }
+    .coach-spanish { font-size: 16px; line-height: 1.7; color: var(--text-main); margin-bottom: 10px; }
+    .clickable-word { display: inline-block; padding: 1px 4px; border-radius: 6px; cursor: pointer; border-bottom: 1px dashed rgba(245,158,11,0.65); }
+    .clickable-word:hover { background: var(--amber-bg); color: #fde68a; }
+    .coach-english { font-size: 13px; color: var(--text-muted); background: var(--bg-card-alt); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
 
-    .phonetic-text {
-      font-family: var(--font-mono);
-      color: var(--emerald);
-      font-weight: 700;
-      font-size: 12px;
-    }
-
-    .drawer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .pron-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    @media (min-width: 480px) {
-      .pron-grid-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .pron-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .pron-item {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 8px;
-      text-align: left;
-    }
-
-    .coach-spanish {
-      font-size: 16px;
-      line-height: 1.7;
-      color: var(--text-main);
-      margin-bottom: 10px;
-    }
-
-    .clickable-word {
-      display: inline-block;
-      padding: 1px 4px;
-      border-radius: 6px;
-      cursor: pointer;
-      border-bottom: 1px dashed rgba(245, 158, 11, 0.65);
-    }
-    .clickable-word:hover {
-      background: var(--amber-bg);
-      color: #fde68a;
-    }
-
-    .coach-english {
-      font-size: 13px;
-      color: var(--text-muted);
-      background: var(--bg-card-alt);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-    }
-
-    /* =========================================================================
-       6. MODALS, TOAST, SRS DECK & TACTICS
-       ========================================================================= */
     .popover-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .popover-card {
-      width: 100%;
-      max-width: 360px;
-      background: var(--bg-card);
-      border: 1px solid var(--amber);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
+    .popover-card { width: 100%; max-width: 360px; background: var(--bg-card); border: 1px solid var(--amber); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
 
     .toast-container {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 70;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: calc(100% - 28px);
-      max-width: 380px;
-      pointer-events: none;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 70; display: flex; flex-direction: column; gap: 8px;
+      width: calc(100% - 28px); max-width: 380px; pointer-events: none;
     }
+    .toast { background: #064e3b; color: #ecfdf5; border: 1px solid var(--emerald); padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; text-align: center; box-shadow: var(--shadow); }
 
-    .toast {
-      background: #064e3b;
-      color: #ecfdf5;
-      border: 1px solid var(--emerald);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
+    .fsrs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .fsrs-btn { padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; border: 1px solid transparent; }
+    .fsrs-again { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .fsrs-hard { background: var(--orange-bg); color: #fdba74; border-color: rgba(249,115,22,0.4); }
+    .fsrs-good { background: var(--emerald-bg); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+    .fsrs-easy { background: var(--amber-bg); color: #fde68a; border-color: rgba(245,158,11,0.4); }
 
-    .fsrs-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .deck-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 640px) { .deck-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .deck-grid { grid-template-columns: repeat(3, 1fr); } }
 
-    .fsrs-btn {
-      padding: 8px 4px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      border: 1px solid transparent;
-    }
-
-    .fsrs-again { background: var(--red-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
-    .fsrs-hard { background: var(--orange-bg); color: #fdba74; border-color: rgba(249, 115, 22, 0.4); }
-    .fsrs-good { background: var(--emerald-bg); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
-    .fsrs-easy { background: var(--amber-bg); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
-
-    .deck-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    @media (min-width: 640px) {
-      .deck-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 960px) {
-      .deck-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .choice-chip {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border-light);
-      color: var(--text-main);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: left;
+      background: var(--bg-card-alt); border: 1px solid var(--border-light); color: var(--text-main);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; text-align: left;
     }
-    .choice-chip.correct { background: var(--emerald-bg
+    .choice-chip.correct { background: var(--emerald-bg); border-color: var(--emerald); color: #a7f3d0; }
+    .choice-chip.wrong { background: var(--red-bg); border-color: var(--red); color: #fecaca; }
+
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .small-muted { font-size: 12px; color: var(--text-dim); }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">♞</div>
+          <div>
+            <div class="brand-title">Jaque &amp; Español</div>
+            <div class="brand-sub">Learn Spanish Through Chess</div>
+          </div>
+        </div>
+        <div class="stats-bar">
+          <span class="pill pill-amber">🔥 <span id="stat-streak">1</span>d</span>
+          <span class="pill pill-emerald">⚡ <span id="stat-xp">0</span> XP</span>
+          <button id="btn-open-settings" class="btn btn-sm btn-secondary" title="Settings">⚙️</button>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span id="pill-engine" class="status-pill sky">♟️ Local Engine</span>
+        <span id="pill-coach" class="status-pill amber">🤖 Built-in Coach</span>
+        <span id="pill-cefr" class="status-pill emerald">CEFR A1</span>
+        <span id="pill-strict" class="status-pill amber">🔒 Spanish Mode ON</span>
+      </div>
+
+      <div class="audio-bar">
+        <div class="audio-group">
+          <div class="segmented" aria-label="Speech speed">
+            <button id="speed-100" class="active">1.0x</button>
+            <button id="speed-75">🐢 0.75x</button>
+          </div>
+          <label class="switch-label">
+            <span class="switch">
+              <input type="checkbox" id="toggle-autospeak" checked />
+              <span class="slider"></span>
+            </span>
+            Auto-speak
+          </label>
+        </div>
+        <div class="audio-group">
+          <button id="btn-test-audio" class="btn btn-sm btn-secondary">🔊 Test</button>
+        </div>
+      </div>
+
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="play">♟️ Play &amp; Learn</button>
+        <button class="tab-btn" data-tab="srs">🧠 Vocab <span id="due-badge" class="tab-badge">0</span></button>
+        <button class="tab-btn" data-tab="tactics">⚡ Si... Entonces</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: PLAY & LEARN -->
+    <section id="tab-play" class="play-grid">
+      <div>
+        <div class="card">
+          <div class="board-controls">
+            <div class="turn-badge">
+              <span id="turn-dot" class="turn-dot"></span>
+              <span id="turn-text">Your Turn (White)</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-best-line" class="btn btn-sm btn-secondary">💡 Line</button>
+              <button id="btn-new-game" class="btn btn-sm btn-secondary">↺ New</button>
+            </div>
+          </div>
+
+          <div class="eval-bar-wrap">
+            <span id="eval-score" class="eval-score">0.0</span>
+            <div class="eval-bar-track">
+              <div id="eval-bar-white" class="eval-bar-white" style="width:50%;"></div>
+            </div>
+          </div>
+
+          <div id="best-line-strip" class="best-line-strip hidden"></div>
+
+          <div id="main-board" class="chess-board" aria-label="Chessboard"></div>
+
+          <!-- Non-blocking SRS Gate Panel below the board -->
+          <div id="srs-gate-panel" class="srs-gate-panel">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="card-title" style="color:var(--amber);">🔒 Unlock Your Turn (<span id="gate-progress">0/1</span>)</div>
+                <div class="card-sub">Translate this Spanish word to unlock your move</div>
+              </div>
+              <button id="btn-gate-speak" class="btn btn-sm btn-secondary">🔊</button>
+            </div>
+            <div id="gate-prompt" style="font-size:17px; font-weight:800; margin:6px 0;"></div>
+            <div id="gate-hint" class="small-muted" style="margin-bottom:8px;"></div>
+            <div class="move-input-row">
+              <input id="gate-input" class="input-field" type="text" placeholder="Type the Spanish word..." autocomplete="off" />
+              <button id="btn-gate-check" class="btn btn-amber">Check</button>
+            </div>
+            <div id="gate-feedback" class="hidden"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <button id="btn-gate-reveal" class="btn btn-sm btn-secondary">👀 Reveal Answer</button>
+              <span class="small-muted">Adjust cards in ⚙️ Settings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <!-- Spanish Move Input Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🗣️ Play Your Move in Spanish</div>
+              <div id="move-mode-sub" class="card-sub">Type or speak: "Peón a e4", "Caballo a f3", "Enroque corto"</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-toggle-pron" class="btn btn-sm btn-secondary">🗣️ Guide</button>
+            </div>
+          </div>
+
+          <div class="move-input-row">
+            <input id="move-input" class="input-field" type="text" placeholder="e.g. Peón a e4  or  Caballo f3" autocomplete="off" />
+            <button id="btn-mic" class="btn btn-secondary" title="Speak in Spanish">🎤</button>
+            <button id="btn-play-move" class="btn btn-primary">Move</button>
+          </div>
+
+          <div id="move-feedback" class="hidden"></div>
+
+          <!-- Pronunciation Guide Drawer -->
+          <div id="pron-drawer" class="drawer hidden">
+            <div class="card-title" style="font-size:13px; color:var(--amber);">Pieces &amp; Commands (Tap to Hear)</div>
+            <div id="pron-pieces" class="pron-grid pron-grid-3"></div>
+            <div class="card-title mt-12" style="font-size:13px; color:var(--amber);">Files (a–h) &amp; Ranks (1–8)</div>
+            <div id="pron-coords" class="pron-grid-4"></div>
+          </div>
+        </div>
+
+        <!-- Coach Commentary Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🎓 Spanish Chess Coach (i+1)</div>
+              <div class="card-sub">Tap any underlined word for translation, phonetics &amp; SRS save</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-coach-speak" class="btn btn-sm btn-secondary">🔊 Listen</button>
+              <button id="btn-coach-slow" class="btn btn-sm btn-secondary">🐢 0.75x</button>
+            </div>
+          </div>
+
+          <div id="coach-spanish" class="coach-spanish"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <button id="btn-toggle-translation" class="btn btn-sm btn-secondary">👁️ Show English</button>
+            <span id="coach-grammar-tip" class="small-muted"></span>
+          </div>
+          <div id="coach-english" class="coach-english hidden"></div>
+
+          <!-- Ask Coach Input -->
+          <div class="drawer">
+            <div class="card-sub" style="margin-bottom:6px;">Ask your coach in Spanish or English (uses Gemini if API key is set):</div>
+            <div class="move-input-row" style="margin-top:0;">
+              <input id="ask-coach-input" class="input-field" type="text" placeholder="e.g. Why was that move good? / ¿Qué debo jugar?" />
+              <button id="btn-ask-coach" class="btn btn-secondary">Ask</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SRS VOCAB DECK -->
+    <section id="tab-srs" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧠 Spaced Repetition Practice</div>
+            <div class="card-sub">Active recall + audio shadowing with FSRS-style scheduling</div>
+          </div>
+          <button id="btn-start-review" class="btn btn-primary btn-sm">▶ Practice Due Cards</button>
+        </div>
+
+        <div id="srs-practice-box" class="hidden" style="margin-top:10px; padding:14px; background:var(--bg-card-alt); border:1px solid var(--border); border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="srs-card-meta" class="small-muted">Card 1 of 10</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-srs-speak" class="btn btn-sm btn-secondary">🔊</button>
+              <button id="btn-srs-slow" class="btn btn-sm btn-secondary">🐢</button>
+            </div>
+          </div>
+          <div id="srs-card-front" style="font-size:20px; font-weight:800; margin:10px 0 4px;"></div>
+          <div id="srs-card-example-en" class="small-muted" style="margin-bottom:10px;"></div>
+
+          <div class="move-input-row">
+            <input id="srs-answer-input" class="input-field" type="text" placeholder="Type the Spanish translation..." autocomplete="off" />
+            <button id="btn-srs-reveal" class="btn btn-amber">Check</button>
+          </div>
+
+          <div id="srs-card-back" class="hidden mt-12">
+            <div style="font-size:18px; font-weight:800; color:var(--emerald);" id="srs-back-es"></div>
+            <div class="phonetic-text" id="srs-back-phonetic"></div>
+            <div class="small-muted mt-8" id="srs-back-tip"></div>
+            <div class="mt-8" style="font-size:13px; color:var(--text-muted);" id="srs-back-sentence"></div>
+            <div class="fsrs-grid">
+              <button class="fsrs-btn fsrs-again" data-rate="again">Again<span>1m</span></button>
+              <button class="fsrs-btn fsrs-hard" data-rate="hard">Hard<span>12h</span></button>
+              <button class="fsrs-btn fsrs-good" data-rate="good">Good<span>1d</span></button>
+              <button class="fsrs-btn fsrs-easy" data-rate="easy">Easy<span>4d</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="deck-grid" class="deck-grid"></div>
+    </section>
+
+    <!-- TAB 3: SI... ENTONCES TACTICS -->
+    <section id="tab-tactics" class="hidden">
+      <div class="tactics-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="tactic-title">Puzzle 1: Back-Rank Mate</div>
+              <div class="card-sub" id="tactic-sub">White to move</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-prev-tactic" class="btn btn-sm btn-secondary">◀</button>
+              <button id="btn-next-tactic" class="btn btn-sm btn-secondary">▶</button>
+            </div>
+          </div>
+          <div id="tactics-board" class="chess-board" aria-label="Tactics Board"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Step 1: Complete the "Si... Entonces..." Logic</div>
+              <div class="card-sub">Master Spanish conditionals while calculating</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-tactic-speak" class="btn btn-sm btn-secondary">🔊</button>
+              <button id="btn-tactic-slow" class="btn btn-sm btn-secondary">🐢</button>
+            </div>
+          </div>
+
+          <div id="tactic-sentence" style="font-size:16px; font-weight:700; line-height:1.6; padding:12px; background:var(--bg-card-alt); border-radius:10px; border:1px solid var(--border);"></div>
+          <div id="tactic-en" class="small-muted mt-8"></div>
+          <div id="tactic-choices" class="chip-list"></div>
+
+          <div id="tactic-step2" class="drawer hidden">
+            <div class="card-title" style="color:var(--emerald);">✅ Step 2: Execute the Winning Move in Spanish</div>
+            <div id="tactic-hint" class="small-muted mt-8"></div>
+            <div class="move-input-row">
+              <input id="tactic-move-input" class="input-field" type="text" placeholder="Type winning move in Spanish..." autocomplete="off" />
+              <button id="btn-tactic-submit" class="btn btn-primary">Play</button>
+            </div>
+            <div id="tactic-feedback" class="hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Word Popover Modal -->
+  <div id="word-modal" class="popover-backdrop hidden">
+    <div class="popover-card">
+      <div class="card-header">
+        <div>
+          <div id="wm-word" style="font-size:20px; font-weight:800; color:var(--amber);"></div>
+          <div id="wm-phonetic" class="phonetic-text"></div>
+        </div>
+        <button id="btn-wm-close" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+      <div id="wm-en" style="font-size:15px; font-weight:700; margin-bottom:6px;"></div>
+      <div id="wm-tip" class="small-muted" style="margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btn-wm-speak" class="btn btn-sm btn-secondary">🔊 Listen</button>
+        <button id="btn-wm-slow" class="btn btn-sm btn-secondary">🐢 0.75x</button>
+        <button id="btn-wm-add" class="btn btn-sm btn-primary">+ Save to SRS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="popover-backdrop hidden">
+    <div class="popover-card" style="max-width:420px; border-color:var(--emerald);">
+      <div class="card-header">
+        <div class="card-title" style="font-size:16px;">⚙️ Settings</div>
+        <button id="btn-close-settings" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">🔒 Strict SRS Gate</div>
+          <div class="small-muted">Complete flashcard(s) to unlock each turn</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-srs-gate" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">🗣️ Spanish-Only Moves</div>
+          <div class="small-muted">Tapping board gives Spanish hint instead of moving</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-spanish-only" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">Cards Per Turn</div>
+          <div class="small-muted">How many SRS cards unlock a move</div>
+        </div>
+        <select id="set-gate-count" class="input-field" style="width:auto; padding:6px 10px;">
+          <option value="1">1 card</option>
+          <option value="2">2 cards</option>
+          <option value="3">3 cards</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">Spanish Level (CEFR)</div>
+          <div class="small-muted">Adjusts coach complexity</div>
+        </div>
+        <select id="set-cefr" class="input-field" style="width:auto; padding:6px 10px;">
+          <option value="A1">A1 (Beginner)</option>
+          <option value="A2">A2 (Elementary)</option>
+          <option value="B1">B1 (Intermediate)</option>
+          <option value="B2">B2 (Upper Int.)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-size:13px; font-weight:700;">Stockfish Strength</div>
+          <div class="small-muted">API search depth</div>
+        </div>
+        <select id="set-depth" class="input-field" style="width:auto; padding:6px 10px;">
+          <option value="6">Casual (Depth 6)</option>
+          <option value="10">Club (Depth 10)</option>
+          <option value="14">Master (Depth 14)</option>
+        </select>
+      </div>
+
+      <div style="padding-top:10px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:4px;">Optional Free Gemini API Key</div>
+        <div class="small-muted" style="margin-bottom:6px;">Stored only on your device. Enables live AI coaching &amp; natural Spanish sentences.</div>
+        <input id="set-gemini-key" class="input-field" type="password" placeholder="AIza..." />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. SAFE STORAGE & TOASTS
+         ===================================================================== */
+      function safeGet(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function showToast(msg) {
+        var box = document.getElementById("toast-container");
+        if (!box) return;
+        var el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+      }
+
+      /* =====================================================================
+         2. SPANISH TTS & PRONUNCIATION DATA
+         ===================================================================== */
+      var speechRate = 1.0;
+      var autoSpeak = true;
+
+      function speakSpanish(text, rateOverride) {
+        if (!text) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "es-MX";
+          u.rate = rateOverride || speechRate;
+          var voices = window.speechSynthesis.getVoices() || [];
+          var esVoice = voices.find(function (v) { return /^es(-MX|-US|-419)/i.test(v.lang); }) ||
+                        voices.find(function (v) { return /^es/i.test(v.lang); });
+          if (esVoice) u.voice = esVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      var PRON_PIECES = [
+        { es: "Peón", ph: "peh-OHN", en: "Pawn" },
+        { es: "Caballo", ph: "kah-BAH-yoh", en: "Knight" },
+        { es: "Alfil", ph: "ahl-FEEL", en: "Bishop" },
+        { es: "Torre", ph: "TOH-rreh", en: "Rook" },
+        { es: "Dama", ph: "DAH-mah", en: "Queen" },
+        { es: "Rey", ph: "rreh-ee", en: "King" },
+        { es: "Enroque corto", ph: "ehn-RROH-keh KOR-toh", en: "Castle kingside" },
+        { es: "Enroque largo", ph: "ehn-RROH-keh LAR-goh", en: "Castle queenside" },
+        { es: "Jaque", ph: "HAH-keh", en: "Check" }
+      ];
+
+      var PRON_COORDS = [
+        { es: "a", ph: "ah" }, { es: "b", ph: "beh" }, { es: "c", ph: "seh" }, { es: "d", ph: "deh" },
+        { es: "e", ph: "eh" }, { es: "f", ph: "EH-feh" }, { es: "g", ph: "heh" }, { es: "h", ph: "AH-cheh" },
+        { es: "1", ph: "OO-noh" }, { es: "2", ph: "dohs" }, { es: "3", ph: "trehs" }, { es: "4", ph: "KWAH-troh" },
+        { es: "5", ph: "SEEN-koh" }, { es: "6", ph: "says" }, { es: "7", ph: "SYEH-teh" }, { es: "8", ph: "OH-choh" }
+      ];
+
+      var WORD_DICT = {
+        "peón": { en: "pawn", ph: "peh-OHN", tip: "Stress the final syllable (ó)." },
+        "caballo": { en: "knight / horse", ph: "kah-BAH-yoh", tip: "Double 'll' sounds like 'y'." },
+        "alfil": { en: "bishop", ph: "ahl-FEEL", tip: "Stress the second syllable." },
+        "torre": { en: "rook / tower", ph: "TOH-rreh", tip: "Roll the double 'rr'." },
+        "dama": { en: "queen", ph: "DAH-mah", tip: "In chess, 'dama' is preferred over 'reina'." },
+        "rey": { en: "king", ph: "rreh-ee", tip: "Strong initial 'r', glides into 'y'." },
+        "centro": { en: "center", ph: "SEHN-troh", tip: "In Latin America, 'c' before 'e' sounds like 's'." },
+        "casilla": { en: "square", ph: "kah-SEE-yah", tip: "Double 'll' sounds like 'y'." },
+        "ataca": { en: "attacks", ph: "ah-TAH-kah", tip: "From 'atacar' (to attack)." },
+        "protege": { en: "protects", ph: "proh-TEH-heh", tip: "'g' before 'e' sounds like an English 'h'." },
+        "defiende": { en: "defends", ph: "deh-FYEHN-deh", tip: "Stem-changing verb 'defender' (e → ie)." },
+        "controla": { en: "controls", ph: "kohn-TROH-lah", tip: "From 'controlar'." },
+        "desarrolla": { en: "develops", ph: "deh-sah-RROH-yah", tip: "Roll the 'rr', 'll' sounds like 'y'." },
+        "captura": { en: "captures", ph: "kahp-TOO-rah", tip: "Cognate of 'capture'." },
+        "jaque": { en: "check", ph: "HAH-keh", tip: "'j' sounds like a crisp 'h'; 'qu' is 'k'." },
+        "mate": { en: "checkmate", ph: "MAH-teh", tip: "From 'jaque mate'." },
+        "enroque": { en: "castling", ph: "ehn-RROH-keh", tip: "From 'enrocar'." },
+        "buena": { en: "good", ph: "BWEH-nah", tip: "Feminine form agreeing with 'jugada'." },
+        "jugada": { en: "move / play", ph: "hoo-GAH-dah", tip: "'j' sounds like 'h'." },
+        "tu": { en: "your", ph: "too", tip: "Possessive adjective (no accent)." },
+        "ahora": { en: "now", ph: "ah-OH-rah", tip: "The 'h' is always silent in Spanish." },
+        "cuidado": { en: "careful / watch out", ph: "kwee-DAH-doh", tip: "'ui' blends into 'wee'." },
+        "espacio": { en: "space", ph: "ehs-PAH-syoh", tip: "Used for board space and everyday life." },
+        "gana": { en: "wins / gains", ph: "GAH-nah", tip: "From 'ganar' (to win/earn)." },
+        "pierde": { en: "loses", ph: "PYEHR-deh", tip: "From 'perder' (e → ie)." },
+        "escapa": { en: "escapes", ph: "ehs-KAH-pah", tip: "From 'escapar'." },
+        "columna": { en: "file / column", ph: "koh-LOOM-nah", tip: "Pronounce both 'm' and 'n'." },
+        "diagonal": { en: "diagonal", ph: "dyah-goh-NAHL", tip: "Stress the final syllable." },
+        "negro": { en: "black", ph: "NEH-groh", tip: "Soft tapped 'r'." },
+        "blanco": { en: "white", ph: "BLAHN-koh", tip: "Also means 'target'." }
+      };
+
+      var DEFAULT_DECK = [
+        { id: "w1", es: "peón", en: "pawn", ph: "peh-OHN", tip: "Stress the final 'ó'.", exEs: "Muevo el peón al centro.", exEn: "I move the pawn to the center.", due: 0, interval: 1 },
+        { id: "w2", es: "caballo", en: "knight", ph: "kah-BAH-yoh", tip: "'ll' sounds like 'y'.", exEs: "El caballo salta a f3.", exEn: "The knight jumps to f3.", due: 0, interval: 1 },
+        { id: "w3", es: "alfil", en: "bishop", ph: "ahl-FEEL", tip: "Stress the second syllable.", exEs: "El alfil controla la diagonal.", exEn: "The bishop controls the diagonal.", due: 0, interval: 1 },
+        { id: "w4", es: "torre", en: "rook", ph: "TOH-rreh", tip: "Roll the double 'rr'.", exEs: "La torre domina la columna.", exEn: "The rook dominates the file.", due: 0, interval: 1 },
+        { id: "w5", es: "dama", en: "queen", ph: "DAH-mah", tip: "Standard chess word for Queen.", exEs: "La dama ataca al rey.", exEn: "The queen attacks the king.", due: 0, interval: 1 },
+        { id: "w6", es: "rey", en: "king", ph: "rreh-ee", tip: "Strong initial 'r'.", exEs: "Protege a tu rey.", exEn: "Protect your king.", due: 0, interval: 1 },
+        { id: "w7", es: "atacar", en: "to attack", ph: "ah-tah-KAR", tip: "Stress the final syllable.", exEs: "Quiero atacar el centro.", exEn: "I want to attack the center.", due: 0, interval: 1 },
+        { id: "w8", es: "defender", en: "to defend", ph: "deh-fehn-DEHR", tip: "Present: yo defiendo.", exEs: "Debo defender el peón.", exEn: "I must defend the pawn.", due: 0, interval: 1 },
+        { id: "w9", es: "proteger", en: "to protect", ph: "proh-teh-HEHR", tip: "'g' before 'e' = 'h' sound.", exEs: "El caballo protege la casilla.", exEn: "The knight protects the square.", due: 0, interval: 1 },
+        { id: "w10", es: "casilla", en: "square", ph: "kah-SEE-yah", tip: "'ll' sounds like 'y'.", exEs: "Esa casilla es muy fuerte.", exEn: "That square is very strong.", due: 0, interval: 1 },
+        { id: "w11", es: "jugada", en: "move / play", ph: "hoo-GAH-dah", tip: "'j' sounds like 'h'.", exEs: "¡Muy buena jugada!", exEn: "Very good move!", due: 0, interval: 1 },
+        { id: "w12", es: "ganar", en: "to win", ph: "gah-NAR", tip: "Everyday high-frequency verb.", exEs: "Podemos ganar esta partida.", exEn: "We can win this game.", due: 0, interval: 1 },
+        { id: "w13", es: "perder", en: "to lose", ph: "pehr-DEHR", tip: "Present: él pierde.", exEs: "No quiero perder la torre.", exEn: "I don't want to lose the rook.", due: 0, interval: 1 },
+        { id: "w14", es: "enroque", en: "castling", ph: "ehn-RROH-keh", tip: "Enroque corto / largo.", exEs: "Hago el enroque corto.", exEn: "I castle kingside.", due: 0, interval: 1 },
+        { id: "w15", es: "ahora", en: "now", ph: "ah-OH-rah", tip: "Silent 'h'.", exEs: "Ahora es tu turno.", exEn: "Now it is your turn.", due: 0, interval: 1 }
+      ];
+
+      /* =====================================================================
+         3. APP STATE & SETTINGS
+         ===================================================================== */
+      var settings = safeGet("je_settings_v2", {
+        srsGate: true,
+        spanishOnly: true,
+        gateCount: 1,
+        cefr: "A1",
+        depth: 10,
+        geminiKey: ""
+      });
+      var stats = safeGet("je_stats_v2", { xp: 0, streak: 1 });
+      var deck = safeGet("je_deck_v2", DEFAULT_DECK);
+
+      var gateCleared = 0;
+      var currentGateCard = null;
+      var engineLabel = "Local Engine";
+      var lastBestLine = "";
+      var lastEvalCp = 0;
+
+      /* =====================================================================
+         4. SELF-CONTAINED VANILLA JS CHESS ENGINE
+         ===================================================================== */
+      var UNICODE_PIECES = {
+        wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+        bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+      };
+      var PIECE_ES = { P: "Peón", N: "Caballo", B: "Alfil", R: "Torre", Q: "Dama", K: "Rey" };
+      var FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+      function sqToRC(sq) { return { r: 8 - parseInt(sq[1], 10), c: FILES.indexOf(sq[0]) }; }
+      function rcToSq(r, c) { return FILES[c] + (8 - r); }
+      function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+      function createGame(fen) {
+        var g = {
+          board: Array.from({ length: 8 }, function () { return Array(8).fill(null); }),
+          turn: "w",
+          castling: { wK: true, wQ: true, bK: true, bQ: true },
+          ep: null,
+          halfmove: 0,
+          fullmove: 1,
+          lastMove: null,
+          history: []
+        };
+        loadFEN(g, fen || "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        return g;
+      }
+
+      function loadFEN(g, fen) {
+        var parts = fen.split(" ");
+        var rows = parts[0].split("/");
+        g.board = Array.from({ length: 8 }, function () { return Array(8).fill(null); });
+        for (var r = 0; r < 8; r++) {
+          var c = 0;
+          for (var i = 0; i < rows[r].length; i++) {
+            var ch = rows[r][i];
+            if (ch >= "1" && ch <= "8") { c += parseInt(ch, 10); }
+            else {
+              var color = ch === ch.toUpperCase() ? "w" : "b";
+              g.board[r][c] = { color: color, type: ch.toUpperCase() };
+              c++;
+            }
+          }
+        }
+        g.turn = parts[1] || "w";
+        var cs = parts[2] || "-";
+        g.castling = { wK: cs.indexOf("K") >= 0, wQ: cs.indexOf("Q") >= 0, bK: cs.indexOf("k") >= 0, bQ: cs.indexOf("q") >= 0 };
+        g.ep = parts[3] && parts[3] !== "-" ? parts[3] : null;
+        g.halfmove = parseInt(parts[4] || "0", 10);
+        g.fullmove = parseInt(parts[5] || "1", 10);
+      }
+
+      function toFEN(g) {
+        var rows = [];
+        for (var r = 0; r < 8; r++) {
+          var str = "", empty = 0;
+          for (var c = 0; c < 8; c++) {
+            var p = g.board[r][c];
+            if (!p) empty++;
+            else {
+              if (empty) { str += empty; empty = 0; }
+              str += p.color === "w" ? p.type : p.type.toLowerCase();
+            }
+          }
+          if (empty) str += empty;
+          rows.push(str);
+        }
+        var cs = (g.castling.wK ? "K" : "") + (g.castling.wQ ? "Q" : "") + (g.castling.bK ? "k" : "") + (g.castling.bQ ? "q" : "");
+        return rows.join("/") + " " + g.turn + " " + (cs || "-") + " " + (g.ep || "-") + " " + g.halfmove + " " + g.fullmove;
+      }
+
+      function cloneGame(g) {
+        return {
+          board: g.board.map(function (row) { return row.map(function (p) { return p ? { color: p.color, type: p.type } : null; }); }),
+          turn: g.turn,
+          castling: { wK: g.castling.wK, wQ: g.castling.wQ, bK: g.castling.bK, bQ: g.castling.bQ },
+          ep: g.ep,
+          halfmove: g.halfmove,
+          fullmove: g.fullmove,
+          lastMove: g.lastMove,
+          history: g.history.slice()
+        };
+      }
+
+      function isSquareAttacked(g, tr, tc, byColor) {
+        var pDir = byColor === "w" ? 1 : -1;
+        var pr = tr + pDir;
+        if (inBounds(pr, tc - 1) && g.board[pr][tc - 1] && g.board[pr][tc - 1].color === byColor && g.board[pr][tc - 1].type === "P") return true;
+        if (inBounds(pr, tc + 1) && g.board[pr][tc + 1] && g.board[pr][tc + 1].color === byColor && g.board[pr][tc + 1].type === "P") return true;
+        var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (var i = 0; i < kn.length; i++) {
+          var r = tr + kn[i][0], c = tc + kn[i][1];
+          if (inBounds(r, c) && g.board[r][c] && g.board[r][c].color === byColor && g.board[r][c].type === "N") return true;
+        }
+        for (var dr = -1; dr <= 1; dr++) {
+          for (var dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            var kr = tr + dr, kc = tc + dc;
+            if (inBounds(kr, kc) && g.board[kr][kc] && g.board[kr][kc].color === byColor && g.board[kr][kc].type === "K") return true;
+          }
+        }
+        var lines = [[[-1,0],[1,0],[0,-1],[0,1]], [[-1,-1],[-1,1],[1,-1],[1,1]]];
+        var types = [["R","Q"], ["B","Q"]];
+        for (var t = 0; t < 2; t++) {
+          for (var d = 0; d < 4; d++) {
+            var sr = tr + lines[t][d][0], sc = tc + lines[t][d][1];
+            while (inBounds(sr, sc)) {
+              var p = g.board[sr][sc];
+              if (p) {
+                if (p.color === byColor && (p.type === types[t][0] || p.type === types[t][1])) return true;
+                break;
+              }
+              sr += lines[t][d][0]; sc += lines[t][d][1];
+            }
+          }
+        }
+        return false;
+      }
+
+      function findKing(g, color) {
+        for (var r = 0; r < 8; r++) {
+          for (var c = 0; c < 8; c++) {
+            var p = g.board[r][c];
+            if (p && p.color === color && p.type === "K") return { r: r, c: c };
+          }
+        }
+        return null;
+      }
+
+      function inCheck(g, color) {
+        var k = findKing(g, color);
+        if (!k) return false;
+        return isSquareAttacked(g, k.r, k.c, color === "w" ? "b" : "w");
+      }
+
+      function applyMoveRaw(g, m) {
+        var f = sqToRC(m.from), t = sqToRC(m.to);
+        var p = g.board[f.r][f.c];
+        var captured = g.board[t.r][t.c];
+        g.board[t.r][t.c] = { color: p.color, type: m.promotion || p.type };
+        g.board[f.r][f.c] = null;
+
+        if (m.epCapture) {
+          var capR = p.color === "w" ? t.r + 1 : t.r - 1;
+          captured = g.board[capR][t.c];
+          g.board[capR][t.c] = null;
+        }
+        if (m.castle === "K") {
+          g.board[f.r][5] = g.board[f.r][7];
+          g.board[f.r][7] = null;
+        } else if (m.castle === "Q") {
+          g.board[f.r][3] = g.board[f.r][0];
+          g.board[f.r][0] = null;
+        }
+
+        if (p.type === "K") {
+          if (p.color === "w") { g.castling.wK = false; g.castling.wQ = false; }
+          else { g.castling.bK = false; g.castling.bQ = false; }
+        }
+        if (m.from === "a1" || m.to === "a1") g.castling.wQ = false;
+        if (m.from === "h1" || m.to === "h1") g.castling.wK = false;
+        if (m.from === "a8" || m.to === "a8") g.castling.bQ = false;
+        if (m.from === "h8" || m.to === "h8") g.castling.bK = false;
+
+        g.ep = (p.type === "P" && Math.abs(t.r - f.r) === 2) ? rcToSq((f.r + t.r) / 2, f.c) : null;
+        g.halfmove = (p.type === "P" || captured) ? 0 : g.halfmove + 1;
+        if (g.turn === "b") g.fullmove++;
+        g.turn = g.turn === "w" ? "b" : "w";
+        g.lastMove = { from: m.from, to: m.to, piece: p.type, captured: captured ? captured.type : null, castle: m.castle || null };
+        g.history.push(g.lastMove);
+        return g.lastMove;
+      }
+
+      function generateLegalMoves(g, onlyFromSq) {
+        var moves = [];
+        var color = g.turn;
+        var enemy = color === "w" ? "b" : "w";
+        for (var r = 0; r < 8; r++) {
+          for (var c = 0; c < 8; c++) {
+            var p = g.board[r][c];
+            if (!p || p.color !== color) continue;
+            var from = rcToSq(r, c);
+            if (onlyFromSq && from !== onlyFromSq) continue;
+            var pseudo = [];
+            if (p.type === "P") {
+              var dir = color === "w" ? -1 : 1;
+              var startR = color === "w" ? 6 : 1;
+              var promR = color === "w" ? 0 : 7;
+              if (inBounds(r + dir, c) && !g.board[r + dir][c]) {
+                pseudo.push({ from: from, to: rcToSq(r + dir, c), piece: "P", promotion: (r + dir === promR) ? "Q" : null });
+                if (r === startR && !g.board[r + 2 * dir][c]) {
+                  pseudo.push({ from: from, to: rcToSq(r + 2 * dir, c), piece: "P" });
+                }
+              }
+              [-1, 1].forEach(function (dc) {
+                var nr = r + dir, nc = c + dc;
+                if (!inBounds(nr, nc)) return;
+                var target = g.board[nr][nc];
+                var toSq = rcToSq(nr, nc);
+                if (target && target.color === enemy) {
+                  pseudo.push({ from: from, to: toSq, piece: "P", captured: target.type, promotion: (nr === promR) ? "Q" : null });
+                } else if (g.ep === toSq) {
+                  pseudo.push({ from: from, to: toSq, piece: "P", captured: "P", epCapture: true });
+                }
+              });
+            } else if (p.type === "N") {
+              [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(function (d) {
+                var nr = r + d[0], nc = c + d[1];
+                if (inBounds(nr, nc) && (!g.board[nr][nc] || g.board[nr][nc].color === enemy)) {
+                  pseudo.push({ from: from, to: rcToSq(nr, nc), piece: "N", captured: g.board[nr][nc] ? g.board[nr][nc].type : null });
+                }
+              });
+            } else if (p.type === "K") {
+              for (var dr = -1; dr <= 1; dr++) {
+                for (var dc = -1; dc <= 1; dc++) {
+                  if (!dr && !dc) continue;
+                  var nr = r + dr, nc = c + dc;
+                  if (inBounds(nr, nc) && (!g.board[nr][nc] || g.board[nr][nc].color === enemy)) {
+                    pseudo.push({ from: from, to: rcToSq(nr, nc), piece: "K", captured: g.board[nr][nc] ? g.board[nr][nc].type : null });
+                  }
+                }
+              }
+              var homeR = color === "w" ? 7 : 0;
+              if (r === homeR && c === 4 && !inCheck(g, color)) {
+                if ((color === "w" ? g.castling.wK : g.castling.bK) && !g.board[homeR][5] && !g.board[homeR][6] &&
+                    !isSquareAttacked(g, homeR, 5, enemy) && !isSquareAttacked(g, homeR, 6, enemy)) {
+                  pseudo.push({ from: from, to: rcToSq(homeR, 6), piece: "K", castle: "K" });
+                }
+                if ((color === "w" ? g.castling.wQ : g.castling.bQ) && !g.board[homeR][3] && !g.board[homeR][2] && !g.board[homeR][1] &&
+                    !isSquareAttacked(g, homeR, 3, enemy) && !isSquareAttacked(g, homeR, 2, enemy)) {
+                  pseudo.push({ from: from, to: rcToSq(homeR, 2), piece: "K", castle: "Q" });
+                }
+              }
+            } else {
+              var dirs = p.type === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]] :
+                         p.type === "R" ? [[-1,0],[1,0],[0,-1],[0,1]] :
+                         [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+              dirs.forEach(function (d) {
+                var nr = r + d[0], nc = c + d[1];
+                while (inBounds(nr, nc)) {
+                  var target = g.board[nr][nc];
+                  if (!target) pseudo.push({ from: from, to: rcToSq(nr, nc), piece: p.type });
+                  else {
+                    if (target.color === enemy) pseudo.push({ from: from, to: rcToSq(nr, nc), piece: p.type, captured: target.type });
+                    break;
+                  }
+                  nr += d[0]; nc += d[1];
+                }
+              });
+            }
+
+            for (var i = 0; i < pseudo.length; i++) {
+              var sim = cloneGame(g);
+              applyMoveRaw(sim, pseudo[i]);
+              if (!inCheck(sim, color)) moves.push(pseudo[i]);
+            }
+          }
+        }
+        return moves;
+      }
+
+      function evaluateLocal(g) {
+        var val = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
+        var score = 0;
+        for (var r = 0; r < 8; r++) {
+          for (var c = 0; c < 8; c++) {
+            var p = g.board[r][c];
+            if (!p) continue;
+            var centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 15 : 0;
+            score += (p.color === "w" ? 1 : -1) * (val[p.type] + centerBonus);
+          }
+        }
+        return score;
+      }
+
+      function pickLocalAIMove(g) {
+        var moves = generateLegalMoves(g);
+        if (!moves.length) return null;
+        var best = moves[0], bestScore = Infinity;
+        for (var i = 0; i < moves.length; i++) {
+          var sim = cloneGame(g);
+          applyMoveRaw(sim, moves[i]);
+          var s = evaluateLocal(sim) + (Math.random() * 25 - 12);
+          if (s < bestScore) { bestScore = s; best = moves[i]; }
+        }
+        return best;
+      }
+
+      /* =====================================================================
+         5. SPANISH MOVE PARSER
+         ===================================================================== */
+      function normalizeText(s) {
+        return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      }
+
+      function parseSpanishMove(raw, g) {
+        var t = normalizeText(raw);
+        var legal = generateLegalMoves(g);
+        if (!legal.length) return null;
+
+        if (/enroque\s*corto|o-o\b|0-0\b/.test(t) && !/largo|o-o-o|0-0-0/.test(t)) {
+          return legal.find(function (m) { return m.castle === "K"; }) || null;
+        }
+        if (/enroque\s*largo|o-o-o|0-0-0/.test(t)) {
+          return legal.find(function (m) { return m.castle === "Q"; }) || null;
+        }
+
+        // Convert spoken Spanish numbers to digits
+        var numMap = { uno: "1", dos: "2", tres: "3", cuatro: "4", cinco: "5", seis: "6", siete: "7", ocho: "8" };
+        Object.keys(numMap).forEach(function (w) {
+          t = t.replace(new RegExp("\\b" + w + "\\b", "g"), numMap[w]);
+        });
+        t = t.replace(/\b([a-h])\s+([1-8])\b/g, "$1$2");
+
+        var sqMatches = t.match(/\b[a-h][1-8]\b/g);
+        if (!sqMatches || !sqMatches.length) return null;
+
+        var targetSq = sqMatches[sqMatches.length - 1];
+        var fromSq = sqMatches.length >= 2 ? sqMatches[0] : null;
+
+        var pieceType = null;
+        if (/\b(caballo|knight)\b/.test(t)) pieceType = "N";
+        else if (/\b(alfil|bishop)\b/.test(t)) pieceType = "B";
+        else if (/\b(torre|rook)\b/.test(t)) pieceType = "R";
+        else if (/\b(dama|reina|queen)\b/.test(t)) pieceType = "Q";
+        else if (/\b(rey|king)\b/.test(t)) pieceType = "K";
+        else if (/\b(peon|pawn)\b/.test(t)) pieceType = "P";
+
+        var candidates = legal.filter(function (m) {
+          if (m.to !== targetSq) return false;
+          if (fromSq && m.from !== fromSq) return false;
+          if (pieceType && m.piece !== pieceType) return false;
+          return true;
+        });
+
+        if (!candidates.length && !pieceType) {
+          candidates = legal.filter(function (m) { return m.to === targetSq && m.piece === "P"; });
+        }
+        return candidates[0] || null;
+      }
+
+      function moveToSpanish(m) {
+        if (m.castle === "K") return "Enroque corto";
+        if (m.castle === "Q") return "Enroque largo";
+        var pName = PIECE_ES[m.piece] || "Pieza";
+        return m.captured ? (pName + " captura en " + m.to) : (pName + " a " + m.to);
+      }
+
+      /* =====================================================================
+         6. STOCKFISH API + GEMINI API (WITH GRACEFUL FALLBACKS)
+         ===================================================================== */
+      function updateEvalUI(cp, bestLine) {
+        lastEvalCp = cp;
+        var scoreEl = document.getElementById("eval-score");
+        var barEl = document.getElementById("eval-bar-white");
+        var pawns = (cp / 100).toFixed(1);
+        scoreEl.textContent = (cp > 0 ? "+" : "") + pawns;
+        var pct = Math.max(6, Math.min(94, 50 + (cp / 12)));
+        barEl.style.width = pct + "%";
+        if (bestLine) {
+          lastBestLine = bestLine;
+          document.getElementById("best-line-strip").textContent = "Stockfish best line: " + bestLine;
+        }
+      }
+
+      function setEnginePill(label, cls) {
+        engineLabel = label;
+        var el = document.getElementById("pill-engine");
+        el.textContent = "♟️ " + label;
+        el.className = "status-pill " + cls;
+      }
+
+      async function queryStockfish(fen) {
+        var depth = Number(settings.depth) || 10;
+        try {
+          var res = await fetch("https://chess-api.com/v1", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fen: fen, depth: depth })
+          });
+          if (res.ok) {
+            var data = await res.json();
+            if (data && data.move) {
+              setEnginePill("Stockfish Live", "emerald");
+              var cp = typeof data.eval === "number" ? Math.round(data.eval * 100) : 0;
+              updateEvalUI(cp, data.continuationArr ? data.continuationArr.slice(0, 4).join(" ") : data.san || data.move);
+              return { uci: data.move, cp: cp };
+            }
+          }
+        } catch (e) {}
+
+        try {
+          var res2 = await fetch("https://stockfish.online/api/s/v2.php?fen=" + encodeURIComponent(fen) + "&depth=" + Math.min(depth, 12));
+          if (res2.ok) {
+            var d2 = await res2.json();
+            if (d2 && d2.success && d2.bestmove) {
+              setEnginePill("StockfishOnline", "sky");
+              var uci = d2.bestmove.split(" ")[1] || "";
+              var cp2 = typeof d2.evaluation === "number" ? Math.round(d2.evaluation * 100) : 0;
+              updateEvalUI(cp2, d2.continuation || uci);
+              return { uci: uci, cp: cp2 };
+            }
+          }
+        } catch (e) {}
+
+        setEnginePill("Local Engine", "amber");
+        updateEvalUI(evaluateLocal(mainGame), "Offline local evaluation");
+        return null;
+      }
+
+      function renderCoachCommentary(esText, enText, grammarTip) {
+        var esBox = document.getElementById("coach-spanish");
+        esBox.innerHTML = "";
+        esText.split(/(\s+)/).forEach(function (tok) {
+          if (/^\s+$/.test(tok)) { esBox.appendChild(document.createTextNode(tok)); return; }
+          var clean = tok.toLowerCase().replace(/[.,¡!¿?":;()]/g, "");
+          var span = document.createElement("span");
+          span.className = "clickable-word";
+          span.textContent = tok;
+          span.addEventListener("click", function () { openWordModal(clean, tok); });
+          esBox.appendChild(span);
+        });
+        document.getElementById("coach-english").textContent = enText;
+        document.getElementById("coach-grammar-tip").textContent = grammarTip || "";
+        esBox.dataset.raw = esText;
+        if (autoSpeak) speakSpanish(esText);
+      }
+
+      function builtInCommentary(m, g) {
+        if (m.castle) {
+          return {
+            es: "¡Excelente jugada! Tu rey ahora está seguro con el enroque y tu torre entra en juego.",
+            en: "Excellent move! Your king is now safe with castling and your rook enters the game.",
+            tip: "Grammar: 'está seguro' uses 'estar' for position/state."
+          };
+        }
+        if (inCheck(g, g.turn)) {
+          return {
+            es: "¡Jaque! Tu " + PIECE_ES[m.piece].toLowerCase() + " ataca directamente al rey negro.",
+            en: "Check! Your " + PIECE_ES[m.piece].toLowerCase() + " directly attacks the black king.",
+            tip: "Grammar: 'a + el' contracts to 'al' (al rey)."
+          };
+        }
+        if (m.captured) {
+          return {
+            es: "¡Buena captura! Tu " + PIECE_ES[m.piece].toLowerCase() + " gana material en la casilla " + m.to + ".",
+            en: "Good capture! Your piece wins material on square " + m.to + ".",
+            tip: "Vocab: 'casilla' = chess square."
+          };
+        }
+        if (["e4","d4","e5","d5","c4","f3","c3"].indexOf(m.to) >= 0) {
+          return {
+            es: "Buena jugada. Tu " + PIECE_ES[m.piece].toLowerCase() + " controla el centro y gana espacio.",
+            en: "Good move. Your piece controls the center and gains space.",
+            tip: "Vocab: 'controla el centro' = controls the center."
+          };
+        }
+        return {
+          es: "Tu " + PIECE_ES[m.piece].toLowerCase() + " se mueve a la casilla " + m.to + ". Ahora defiende tus piezas y busca atacar.",
+          en: "Your piece moves to square " + m.to + ". Now defend your pieces and look to attack.",
+          tip: "Tip: Tap any word above to hear it and save it to SRS."
+        };
+      }
+
+      async function generateCoachCommentary(m, g, userQuestion) {
+        var key = (settings.geminiKey || "").trim();
+        var coachPill = document.getElementById("pill-coach");
+        if (!key) {
+          coachPill.textContent = "🤖 Built-in Coach";
+          coachPill.className = "status-pill amber";
+          if (userQuestion) {
+            renderCoachCommentary(
+              "Para respuestas personalizadas, añade tu clave gratuita de Gemini en Ajustes (⚙️). Mientras tanto, ¡controla el centro y protege a tu rey!",
+              "For custom Q&A, add your free Gemini API key in Settings (⚙️). Meanwhile, control the center and protect your king!",
+              "Free key at aistudio.google.com"
+            );
+          } else {
+            var fb = builtInCommentary(m, g);
+            renderCoachCommentary(fb.es, fb.en, fb.tip);
+          }
+          return;
+        }
+
+        coachPill.textContent = "✨ Gemini Live";
+        coachPill.className = "status-pill emerald";
+        var prompt = userQuestion
+          ? ("You are a friendly Spanish chess coach for a CEFR " + settings.cefr + " learner. FEN: " + toFEN(g) + ". Eval: " + (lastEvalCp/100).toFixed(1) + ". User asks: " + userQuestion + ". Reply in JSON: {\"es\":\"1-2 simple Spanish sentences\",\"en\":\"English translation\",\"tip\":\"1 short Spanish grammar tip\"}.")
+          : ("You are a friendly Spanish chess coach for a CEFR " + settings.cefr + " learner. White just played " + moveToSpanish(m) + ". FEN: " + toFEN(g) + ". Eval: " + (lastEvalCp/100).toFixed(1) + ". Reply ONLY in JSON: {\"es\":\"1-2 natural Spanish sentences at " + settings.cefr + " level\",\"en\":\"English translation\",\"tip\":\"1 short grammar or vocab tip\"}.");
+
+        try {
+          var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (res.ok) {
+            var data = await res.json();
+            var txt = data.candidates[0].content.parts[0].text;
+            var parsed = JSON.parse(txt);
+            if (parsed && parsed.es) {
+              renderCoachCommentary(parsed.es, parsed.en || "", parsed.tip || "");
+              return;
+            }
+          }
+        } catch (e) {}
+
+        coachPill.textContent = "🤖 Built-in Coach";
+        coachPill.className = "status-pill amber";
+        var fallback = m ? builtInCommentary(m, g) : { es: "No pude conectar con Gemini ahora. ¡Sigue practicando!", en: "Could not reach Gemini right now. Keep practicing!", tip: "" };
+        renderCoachCommentary(fallback.es, fallback.en, fallback.tip);
+      }
+
+      /* =====================================================================
+         7. MAIN GAME & BOARD RENDERING
+         ===================================================================== */
+      var mainGame = createGame();
+      var selectedSq = null;
+      var aiThinking = false;
+
+      function isTurnLocked() {
+        return settings.srsGate && gateCleared < Number(settings.gateCount || 1);
+      }
+
+      function renderBoard(containerId, g, selSq, onSqClick) {
+        var el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = "";
+        var legalTargets = selSq ? generateLegalMoves(g, selSq).map(function (m) { return m.to; }) : [];
+
+        for (var r = 0; r < 8; r++) {
+          for (var c = 0; c < 8; c++) {
+            (function (row, col) {
+              var sqName = rcToSq(row, col);
+              var cell = document.createElement("div");
+              cell.className = "sq " + ((row + col) % 2 === 0 ? "light" : "dark");
+              if (selSq === sqName) cell.classList.add("selected");
+              if (g.lastMove && (g.lastMove.from === sqName || g.lastMove.to === sqName)) cell.classList.add("last-move");
+              if (legalTargets.indexOf(sqName) >= 0) cell.classList.add("legal-hint");
+
+              if (col === 0) {
+                var rk = document.createElement("span");
+                rk.className = "coord-rank";
+                rk.textContent = String(8 - row);
+                cell.appendChild(rk);
+              }
+              if (row === 7) {
+                var fl = document.createElement("span");
+                fl.className = "coord-file";
+                fl.textContent = FILES[col];
+                cell.appendChild(fl);
+              }
+
+              var p = g.board[row][col];
+              if (p) {
+                var sp = document.createElement("span");
+                sp.className = "piece " + (p.color === "w" ? "white" : "black");
+                sp.textContent = UNICODE_PIECES[p.color + p.type];
+                cell.appendChild(sp);
+              }
+
+              cell.addEventListener("click", function () { onSqClick(sqName); });
+              el.appendChild(cell);
+            })(r, c);
+          }
+        }
+        resizeBoards();
+      }
+
+      function resizeBoards() {
+        ["main-board", "tactics-board"].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b && b.offsetWidth > 0) {
+            b.style.height = b.offsetWidth + "px";
+          }
+        });
+      }
+
+      function updateTurnUI() {
+        var dot = document.getElementById("turn-dot");
+        var txt = document.getElementById("turn-text");
+        var moves = generateLegalMoves(mainGame);
+        if (!moves.length) {
+          txt.textContent = inCheck(mainGame, mainGame.turn)
+            ? (mainGame.turn === "w" ? "Checkmate — Black Wins" : "¡Jaque Mate! You Win!")
+            : "Stalemate (Tablas)";
+          dot.style.background = "var(--amber)";
+          return;
+        }
+        if (aiThinking) {
+          txt.textContent = "Opponent thinking...";
+          dot.style.background = "var(--amber)";
+        } else if (isTurnLocked()) {
+          txt.textContent = "🔒 Complete SRS Card to Unlock";
+          dot.style.background = "var(--amber)";
+        } else {
+          txt.textContent = "Your Turn (White)";
+          dot.style.background = "var(--emerald)";
+        }
+      }
+
+      function handleMainSquareClick(sq) {
+        if (aiThinking || mainGame.turn !== "w") return;
+        if (isTurnLocked()) {
+          var panel = document.getElementById("srs-gate-panel");
+          panel.classList.add("pulse-highlight");
+          setTimeout(function () { panel.classList.remove("pulse-highlight"); }, 700);
+          showToast("🔒 Complete the Spanish card below first!");
+          document.getElementById("gate-input").focus();
+          return;
+        }
+
+        var rc = sqToRC(sq);
+        var p = mainGame.board[rc.r][rc.c];
+
+        if (!selectedSq) {
+          if (p && p.color === "w") {
+            selectedSq = sq;
+            renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+          }
+          return;
+        }
+
+        if (selectedSq === sq) {
+          selectedSq = null;
+          renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+          return;
+        }
+
+        var legal = generateLegalMoves(mainGame, selectedSq);
+        var chosen = legal.find(function (m) { return m.to === sq; });
+
+        if (chosen) {
+          if (settings.spanishOnly) {
+            var phrase = moveToSpanish(chosen);
+            showMoveFeedback("feedback-amber", "🗣️ Say or type: \"" + phrase + "\" to play this move!", phrase);
+            if (autoSpeak) speakSpanish(phrase);
+            selectedSq = null;
+            renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+            document.getElementById("move-input").focus();
+          } else {
+            executePlayerMove(chosen);
+          }
+        } else if (p && p.color === "w") {
+          selectedSq = sq;
+          renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+        } else {
+          selectedSq = null;
+          renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+        }
+      }
+
+      function showMoveFeedback(cls, msg, speakText) {
+        var box = document.getElementById("move-feedback");
+        box.className = "feedback-banner " + cls;
+        box.innerHTML = "<span>" + msg + "</span>" +
+          (speakText ? "<button class='btn btn-sm btn-secondary' id='fb-speak-btn'>🔊</button>" : "");
+        if (speakText) {
+          var b = document.getElementById("fb-speak-btn");
+          if (b) b.addEventListener("click", function () { speakSpanish(speakText); });
+        }
+      }
+
+      async function executePlayerMove(m) {
+        selectedSq = null;
+        applyMoveRaw(mainGame, m);
+        var phrase = moveToSpanish(m);
+        showMoveFeedback("feedback-emerald", "✅ " + phrase, phrase);
+        addXP(15);
+        renderBoard("main-board", mainGame, null, handleMainSquareClick);
+        updateTurnUI();
+
+        var blackMoves = generateLegalMoves(mainGame);
+        if (!blackMoves.length) {
+          generateCoachCommentary(m, mainGame);
+          return;
+        }
+
+        aiThinking = true;
+        updateTurnUI();
+
+        var sf = await queryStockfish(toFEN(mainGame));
+        generateCoachCommentary(m, mainGame);
+
+        setTimeout(function () {
+          var aiMove = null;
+          if (sf && sf.uci && sf.uci.length >= 4) {
+            var from = sf.uci.slice(0, 2), to = sf.uci.slice(2, 4);
+            aiMove = generateLegalMoves(mainGame).find(function (mv) { return mv.from === from && mv.to === to; });
+          }
+          if (!aiMove) aiMove = pickLocalAIMove(mainGame);
+          if (aiMove) applyMoveRaw(mainGame, aiMove);
+
+          aiThinking = false;
+          gateCleared = 0;
+          setupGateCard();
+          renderBoard("main-board", mainGame, null, handleMainSquareClick);
+          updateTurnUI();
+        }, 650);
+      }
+
+      function submitSpanishMove() {
+        if (aiThinking || mainGame.turn !== "w") return;
+        if (isTurnLocked()) {
+          showToast("🔒 Finish the SRS flashcard below to unlock your turn!");
+          document.getElementById("gate-input").focus();
+          return;
+        }
+        var input = document.getElementById("move-input");
+        var raw = input.value.trim();
+        if (!raw) return;
+        var mv = parseSpanishMove(raw, mainGame);
+        if (!mv) {
+          showMoveFeedback("feedback-red", "❌ Couldn't match a legal move. Try e.g. \"Peón a e4\" or \"Caballo a f3\".");
+          return;
+        }
+        input.value = "";
+        executePlayerMove(mv);
+      }
+
+      /* =====================================================================
+         8. SRS GATE (NON-BLOCKING BELOW BOARD)
+         ===================================================================== */
+      function setupGateCard() {
+        var panel = document.getElementById("srs-gate-panel");
+        var needed = Number(settings.gateCount || 1);
+        if (!settings.srsGate || gateCleared >= needed) {
+          panel.classList.add("hidden");
+          updateTurnUI();
+          return;
+        }
+        panel.classList.remove("hidden");
+        document.getElementById("gate-progress").textContent = gateCleared + "/" + needed;
+        var idx = Math.floor(Math.random() * deck.length);
+        currentGateCard = deck[idx];
+        document.getElementById("gate-prompt").textContent = "How do you say: \"" + currentGateCard.en + "\"?";
+        document.getElementById("gate-hint").textContent = "Example: " + (currentGateCard.exEn || "");
+        document.getElementById("gate-input").value = "";
+        document.getElementById("gate-feedback").className = "hidden";
+      }
+
+      function checkGateAnswer() {
+        if (!currentGateCard) return;
+        var ans = normalizeText(document.getElementById("gate-input").value);
+        var target = normalizeText(currentGateCard.es);
+        var fb = document.getElementById("gate-feedback");
+        if (ans === target || (ans.length >= 3 && target.indexOf(ans) >= 0)) {
+          gateCleared++;
+          addXP(10);
+          speakSpanish(currentGateCard.es);
+          fb.className = "feedback-banner feedback-emerald";
+          fb.textContent = "✅ ¡Correcto! " + currentGateCard.es + " (" + currentGateCard.ph + ")";
+          setTimeout(function () {
+            setupGateCard();
+            if (!isTurnLocked()) {
+              showToast("🔓 Turn unlocked! Type or speak your move.");
+              document.getElementById("move-input").focus();
+            }
+          }, 700);
+        } else {
+          fb.className = "feedback-banner feedback-red";
+          fb.textContent = "❌ Try again — or tap Reveal Answer.";
+        }
+      }
+
+      /* =====================================================================
+         9. SRS VOCAB DECK TAB
+         ===================================================================== */
+      var reviewQueue = [];
+      var reviewIdx = 0;
+
+      function getDueCards() {
+        var now = Date.now();
+        return deck.filter(function (c) { return !c.due || c.due <= now; });
+      }
+
+      function renderDeckTab() {
+        var due = getDueCards();
+        document.getElementById("due-badge").textContent = String(due.length);
+        var grid = document.getElementById("deck-grid");
+        grid.innerHTML = "";
+        deck.forEach(function (c) {
+          var card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML =
+            "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
+              "<div style='font-size:17px; font-weight:800; color:var(--emerald);'>" + c.es + "</div>" +
+              "<button class='btn btn-sm btn-secondary'>🔊</button>" +
+            "</div>" +
+            "<div class='phonetic-text'>" + (c.ph || "") + "</div>" +
+            "<div style='font-size:14px; font-weight:700; margin-top:4px;'>" + c.en + "</div>" +
+            "<div class='small-muted mt-8'>" + (c.exEs || "") + "</div>" +
+            "<div class='small-muted'>" + (c.exEn || "") + "</div>";
+          card.querySelector("button").addEventListener("click", function () { speakSpanish(c.es); });
+          grid.appendChild(card);
+        });
+      }
+
+      function showReviewCard() {
+        var box = document.getElementById("srs-practice-box");
+        if (reviewIdx >= reviewQueue.length) {
+          box.classList.add("hidden");
+          showToast("🎉 Review session complete! +25 XP");
+          addXP(25);
+          renderDeckTab();
+          return;
+        }
+        var c = reviewQueue[reviewIdx];
+        box.classList.remove("hidden");
+        document.getElementById("srs-card-meta").textContent = "Card " + (reviewIdx + 1) + " of " + reviewQueue.length;
+        document.getElementById("srs-card-front").textContent = c.en;
+        document.getElementById("srs-card-example-en").textContent = c.exEn || "";
+        document.getElementById("srs-answer-input").value = "";
+        document.getElementById("srs-card-back").classList.add("hidden");
+      }
+
+      /* =====================================================================
+         10. SI... ENTONCES TACTICS TAB
+         ===================================================================== */
+      var TACTICS = [
+        {
+          title: "Puzzle 1: Back-Rank Checkmate",
+          sub: "White to move — Mate in 1",
+          fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+          sentence: "Si la torre sube a e8, entonces ___.",
+          en: "If the rook moves up to e8, then ___.",
+          choices: [
+            { text: "doy jaque mate al rey negro", correct: true },
+            { text: "pierdo mi dama en el centro", correct: false },
+            { text: "hago el enroque largo", correct: false }
+          ],
+          fullEs: "Si la torre sube a e8, entonces doy jaque mate al rey negro.",
+          solutionTo: "e8",
+          solutionPiece: "R",
+          hint: "Try typing: \"Torre a e8\""
+        },
+        {
+          title: "Puzzle 2: Royal Fork",
+          sub: "White to move — Win the Queen",
+          fen: "r3k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1",
+          sentence: "Si el caballo salta a c7, entonces ___.",
+          en: "If the knight jumps to c7, then ___.",
+          choices: [
+            { text: "el rey negro escapa sin problemas", correct: false },
+            { text: "ataco al rey y a la torre al mismo tiempo", correct: true },
+            { text: "defiendo mi peón en a2", correct: false }
+          ],
+          fullEs: "Si el caballo salta a c7, entonces ataco al rey y a la torre al mismo tiempo.",
+          solutionTo: "d5",
+          solutionPiece: "N",
+          hint: "Wait—capture the undefended queen first! Type: \"Caballo a d5\""
+        },
+        {
+          title: "Puzzle 3: Queen Checkmate",
+          sub: "White to move — Mate in 1",
+          fen: "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+          sentence: "Si la dama va a g7, entonces ___.",
+          en: "If the queen goes to g7, then ___.",
+          choices: [
+            { text: "el rey blanco protege a la dama y es jaque mate", correct: true },
+            { text: "el rey negro captura la dama", correct: false },
+            { text: "cambiamos los alfiles", correct: false }
+          ],
+          fullEs: "Si la dama va a g7, entonces el rey blanco protege a la dama y es jaque mate.",
+          solutionTo: "g7",
+          solutionPiece: "Q",
+          hint: "Try typing: \"Dama a g7\""
+        }
+      ];
+
+      var tacticIdx = 0;
+      var tacticGame = createGame(TACTICS[0].fen);
+
+      function loadTactic(idx) {
+        tacticIdx = (idx + TACTICS.length) % TACTICS.length;
+        var t = TACTICS[tacticIdx];
+        tacticGame = createGame(t.fen);
+        document.getElementById("tactic-title").textContent = t.title;
+        document.getElementById("tactic-sub").textContent = t.sub;
+        document.getElementById("tactic-sentence").textContent = t.sentence;
+        document.getElementById("tactic-en").textContent = t.en;
+        document.getElementById("tactic-step2").classList.add("hidden");
+        document.getElementById("tactic-feedback").className = "hidden";
+        document.getElementById("tactic-move-input").value = "";
+
+        var chBox = document.getElementById("tactic-choices");
+        chBox.innerHTML = "";
+        t.choices.forEach(function (ch) {
+          var btn = document.createElement("button");
+          btn.className = "choice-chip";
+          btn.textContent = ch.text;
+          btn.addEventListener("click", function () {
+            if (ch.correct) {
+              btn.classList.add("correct");
+              document.getElementById("tactic-sentence").textContent = t.fullEs;
+              if (autoSpeak) speakSpanish(t.fullEs);
+              document.getElementById("tactic-hint").textContent = t.hint;
+              document.getElementById("tactic-step2").classList.remove("hidden");
+              addXP(10);
+            } else {
+              btn.classList.add("wrong");
+            }
+          });
+          chBox.appendChild(btn);
+        });
+
+        renderBoard("tactics-board", tacticGame, null, function () {});
+      }
+
+      /* =====================================================================
+         11. WORD MODAL, SETTINGS & STATS
+         ===================================================================== */
+      var activeModalWord = null;
+
+      function openWordModal(clean, raw) {
+        var entry = WORD_DICT[clean] || { en: "Tap Save to practice this word in SRS", ph: clean, tip: "Listen to the native pronunciation below." };
+        activeModalWord = { es: clean || raw, en: entry.en, ph: entry.ph, tip: entry.tip };
+        document.getElementById("wm-word").textContent = raw;
+        document.getElementById("wm-phonetic").textContent = entry.ph;
+        document.getElementById("wm-en").textContent = entry.en;
+        document.getElementById("wm-tip").textContent = entry.tip;
+        document.getElementById("word-modal").classList.remove("hidden");
+        if (autoSpeak) speakSpanish(raw);
+      }
+
+      function addXP(pts) {
+        stats.xp += pts;
+        safeSet("je_stats_v2", stats);
+        document.getElementById("stat-xp").textContent = String(stats.xp);
+      }
+
+      function applySettingsUI() {
+        document.getElementById("pill-cefr").textContent = "CEFR " + settings.cefr;
+        document.getElementById("pill-strict").textContent = (settings.srsGate || settings.spanishOnly) ? "🔒 Spanish Mode ON" : "🔓 Free Play";
+        document.getElementById("pill-strict").className = "status-pill " + ((settings.srsGate || settings.spanishOnly) ? "amber" : "emerald");
+        document.getElementById("pill-coach").textContent = settings.geminiKey ? "✨ Gemini Live" : "🤖 Built-in Coach";
+        document.getElementById("pill-coach").className = "status-pill " + (settings.geminiKey ? "emerald" : "amber");
+        setupGateCard();
+        updateTurnUI();
+      }
+
+      function renderPronGuide() {
+        var pBox = document.getElementById("pron-pieces");
+        pBox.innerHTML = "";
+        PRON_PIECES.forEach(function (it) {
+          var b = document.createElement("button");
+          b.className = "pron-item";
+          b.innerHTML = "<div style='font-size:13px;font-weight:800;'>" + it.es + " 🔊</div>" +
+                        "<div class='phonetic-text'>" + it.ph + "</div>" +
+                        "<div class='small-muted'>" + it.en + "</div>";
+          b.addEventListener("click", function () { speakSpanish(it.es); });
+          pBox.appendChild(b);
+        });
+        var cBox = document.getElementById("pron-coords");
+        cBox.innerHTML = "";
+        PRON_COORDS.forEach(function (it) {
+          var b = document.createElement("button");
+          b.className = "pron-item";
+          b.innerHTML = "<div style='font-size:13px;font-weight:800;'>" + it.es + " 🔊</div><div class='phonetic-text'>" + it.ph + "</div>";
+          b.addEventListener("click", function () { speakSpanish(it.es); });
+          cBox.appendChild(b);
+        });
+      }
+
+      /* =====================================================================
+         12. EVENT LISTENERS & INITIALIZATION
+         ===================================================================== */
+      function init() {
+        document.getElementById("stat-xp").textContent = String(stats.xp || 0);
+        document.getElementById("stat-streak").textContent = String(stats.streak || 1);
+
+        // Render boards IMMEDIATELY before any async calls
+        renderBoard("main-board", mainGame, null, handleMainSquareClick);
+        loadTactic(0);
+        renderPronGuide();
+        renderDeckTab();
+        applySettingsUI();
+
+        renderCoachCommentary(
+          "¡Hola! Completa la tarjeta abajo para desbloquear tu turno y escribe tu primera jugada en español, como \"Peón a e4\".",
+          "Hello! Complete the card below to unlock your turn and type your first move in Spanish, like \"Peón a e4\".",
+          "Tap any underlined word to hear it and save it."
+        );
+
+        // Tabs
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            var target = btn.dataset.tab;
+            ["play", "srs", "tactics"].forEach(function (id) {
+              document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+            });
+            setTimeout(resizeBoards, 40);
+          });
+        });
+
+        // Audio controls
+        document.getElementById("speed-100").addEventListener("click", function () {
+          speechRate = 1.0;
+          this.classList.add("active");
+          document.getElementById("speed-75").classList.remove("active");
+        });
+        document.getElementById("speed-75").addEventListener("click", function () {
+          speechRate = 0.75;
+          this.classList.add("active");
+          document.getElementById("speed-100").classList.remove("active");
+        });
+        document.getElementById("toggle-autospeak").addEventListener("change", function () { autoSpeak = this.checked; });
+        document.getElementById("btn-test-audio").addEventListener("click", function () { speakSpanish("¡Hola! Vamos a jugar ajedrez en español."); });
+
+        // Play tab buttons
+        document.getElementById("btn-play-move").addEventListener("click", submitSpanishMove);
+        document.getElementById("move-input").addEventListener("keydown", function (e) { if (e.key === "Enter") submitSpanishMove(); });
+        document.getElementById("btn-toggle-pron").addEventListener("click", function () {
+          document.getElementById("pron-drawer").classList.toggle("hidden");
+        });
+        document.getElementById("btn-best-line").addEventListener("click", function () {
+          var strip = document.getElementById("best-line-strip");
+          strip.classList.toggle("hidden");
+          if (!strip.textContent) strip.textContent = "Play a move to fetch Stockfish analysis.";
+        });
+        document.getElementById("btn-new-game").addEventListener("click", function () {
+          mainGame = createGame();
+          selectedSq = null;
+          aiThinking = false;
+          gateCleared = 0;
+          setupGateCard();
+          renderBoard("main-board", mainGame, null, handleMainSquareClick);
+          updateTurnUI();
+          showToast("↺ New game started!");
+        });
+
+        // Voice recognition
+        document.getElementById("btn-mic").addEventListener("click", function () {
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { showToast("🎤 Voice input not supported in this browser."); return; }
+          try {
+            var rec = new SR();
+            rec.lang = "es-MX";
+            rec.interimResults = false;
+            showToast("🎤 Listening in Spanish...");
+            rec.onresult = function (ev) {
+              var transcript = ev.results[0][0].transcript;
+              document.getElementById("move-input").value = transcript;
+              submitSpanishMove();
+            };
+            rec.onerror = function () { showToast("🎤 Couldn't hear clearly. Try again."); };
+            rec.start();
+          } catch (e) { showToast("🎤 Microphone unavailable."); }
+        });
+
+        // Gate buttons
+        document.getElementById("btn-gate-check").addEventListener("click", checkGateAnswer);
+        document.getElementById("gate-input").addEventListener("keydown", function (e) { if (e.key === "Enter") checkGateAnswer(); });
+        document.getElementById("btn-gate-speak").addEventListener("click", function () { if (currentGateCard) speakSpanish(currentGateCard.es); });
+        document.getElementById("btn-gate-reveal").addEventListener("click", function () {
+          if (!currentGateCard) return;
+          var fb = document.getElementById("gate-feedback");
+          fb.className = "feedback-banner feedback-amber";
+          fb.textContent = "Answer: " + currentGateCard.es + " (" + currentGateCard.ph + ") — Type it above!";
+          speakSpanish(currentGateCard.es);
+        });
+
+        // Coach controls
+        document.getElementById("btn-coach-speak").addEventListener("click", function () {
+          speakSpanish(document.getElementById("coach-spanish").dataset.raw || "", 1.0);
+        });
+        document.getElementById("btn-coach-slow").addEventListener("click", function () {
+          speakSpanish(document.getElementById("coach-spanish").dataset.raw || "", 0.75);
+        });
+        document.getElementById("btn-toggle-translation").addEventListener("click", function () {
+          var en = document.getElementById("coach-english");
+          en.classList.toggle("hidden");
+          this.textContent = en.classList.contains("hidden") ? "👁️ Show English" : "🙈 Hide English";
+        });
+        document.getElementById("btn-ask-coach").addEventListener("click", function () {
+          var inp = document.getElementById("ask-coach-input");
+          var q = inp.value.trim();
+          if (!q) return;
+          inp.value = "";
+          generateCoachCommentary(null, mainGame, q);
+        });
+
+        // SRS tab
+        document.getElementById("btn-start-review").addEventListener("click", function () {
+          reviewQueue = getDueCards();
+          if (!reviewQueue.length) reviewQueue = deck.slice(0, 6);
+          reviewIdx = 0;
+          showReviewCard();
+        });
+        document.getElementById("btn-srs-speak").addEventListener("click", function () {
+          var c = reviewQueue[reviewIdx];
+          if (c) speakSpanish(c.es, 1.0);
+        });
+        document.getElementById("btn-srs-slow").addEventListener("click", function () {
+          var c = reviewQueue[reviewIdx];
+          if (c) speakSpanish(c.es, 0.75);
+        });
+        document.getElementById("btn-srs-reveal").addEventListener("click", function () {
+          var c = reviewQueue[reviewIdx];
+          if (!c) return;
+          document.getElementById("srs-back-es").textContent = c.es;
+          document.getElementById("srs-back-phonetic").textContent = c.ph || "";
+          document.getElementById("srs-back-tip").textContent = c.tip || "";
+          document.getElementById("srs-back-sentence").textContent = c.exEs || "";
+          document.getElementById("srs-card-back").classList.remove("hidden");
+          if (autoSpeak) speakSpanish(c.es);
+        });
+        document.querySelectorAll(".fsrs-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var c = reviewQueue[reviewIdx];
+            if (c) {
+              var mult = { again: 0.001, hard: 0.5, good: 1, easy: 4 }[btn.dataset.rate] || 1;
+              c.due = Date.now() + mult * 86400000;
+              safeSet("je_deck_v2", deck);
+            }
+            reviewIdx++;
+            showReviewCard();
+          });
+        });
+
+        // Tactics tab
+        document.getElementById("btn-prev-tactic").addEventListener("click", function () { loadTactic(tacticIdx - 1); });
+        document.getElementById("btn-next-tactic").addEventListener("click", function () { loadTactic(tacticIdx + 1); });
+        document.getElementById("btn-tactic-speak").addEventListener("click", function () { speakSpanish(TACTICS[tacticIdx].fullEs, 1.0); });
+        document.getElementById("btn-tactic-slow").addEventListener("click", function () { speakSpanish(TACTICS[tacticIdx].fullEs, 0.75); });
+        document.getElementById("btn-tactic-submit").addEventListener("click", function () {
+          var t = TACTICS[tacticIdx];
+          var mv = parseSpanishMove(document.getElementById("tactic-move-input").value, tacticGame);
+          var fb = document.getElementById("tactic-feedback");
+          if (mv && mv.to === t.solutionTo && mv.piece === t.solutionPiece) {
+            applyMoveRaw(tacticGame, mv);
+            renderBoard("tactics-board", tacticGame, null, function () {});
+            fb.className = "feedback-banner feedback-emerald";
+            fb.textContent = "✅ ¡Excelente! Puzzle solved! +20 XP";
+            addXP(20);
+            if (autoSpeak) speakSpanish("¡Excelente jugada!");
+          } else {
+            fb.className = "feedback-banner feedback-red";
+            fb.textContent = "❌ Not quite. " + t.hint;
+          }
+        });
+
+        // Word modal
+        document.getElementById("btn-wm-close").addEventListener("click", function () { document.getElementById("word-modal").classList.add("hidden"); });
+        document.getElementById("btn-wm-speak").addEventListener("click", function () { if (activeModalWord) speakSpanish(activeModalWord.es, 1.0); });
+        document.getElementById("btn-wm-slow").addEventListener("click", function () { if (activeModalWord) speakSpanish(activeModalWord.es, 0.75); });
+        document.getElementById("btn-wm-add").addEventListener("click", function () {
+          if (!activeModalWord) return;
+          var exists = deck.some(function (c) { return normalizeText(c.es) === normalizeText(activeModalWord.es); });
+          if (!exists) {
+            deck.unshift({ id: "u_" + Date.now(), es: activeModalWord.es, en: activeModalWord.en, ph: activeModalWord.ph, tip: activeModalWord.tip, exEs: "", exEn: "", due: 0, interval: 1 });
+            safeSet("je_deck_v2", deck);
+            renderDeckTab();
+            showToast("✅ Added \"" + activeModalWord.es + "\" to SRS Deck!");
+          } else {
+            showToast("Already in your SRS Deck!");
+          }
+          document.getElementById("word-modal").classList.add("hidden");
+        });
+
+        // Settings modal
+        document.getElementById("btn-open-settings").addEventListener("click", function () {
+          document.getElementById("set-srs-gate").checked = !!settings.srsGate;
+          document.getElementById("set-spanish-only").checked = !!settings.spanishOnly;
+          document.getElementById("set-gate-count").value = String(settings.gateCount || 1);
+          document.getElementById("set-cefr").value = settings.cefr || "A1";
+          document.getElementById("set-depth").value = String(settings.depth || 10);
+          document.getElementById("set-gemini-key").value = settings.geminiKey || "";
+          document.getElementById("settings-modal").classList.remove("hidden");
+        });
+        document.getElementById("btn-close-settings").addEventListener("click", function () { document.getElementById("settings-modal").classList.add("hidden"); });
+        document.getElementById("btn-save-settings").addEventListener("click", function () {
+          settings.srsGate = document.getElementById("set-srs-gate").checked;
+          settings.spanishOnly = document.getElementById("set-spanish-only").checked;
+          settings.gateCount = Number(document.getElementById("set-gate-count").value) || 1;
+          settings.cefr = document.getElementById("set-cefr").value;
+          settings.depth = Number(document.getElementById("set-depth").value) || 10;
+          settings.geminiKey = document.getElementById("set-gemini-key").value.trim();
+          safeSet("je_settings_v2", settings);
+          applySettingsUI();
+          document.getElementById("settings-modal").classList.add("hidden");
+          showToast("✅ Settings saved!");
+        });
+
+        window.addEventListener("resize", resizeBoards);
+        queryStockfish(toFEN(mainGame));
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

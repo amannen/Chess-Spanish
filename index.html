@@ -192,6 +192,8 @@
     .sq.dark { background-color: var(--sq-dark); }
     .sq.selected { background-color: var(--sq-selected) !important; }
     .sq.last-move::before { content: ""; position: absolute; inset: 0; background: var(--sq-last); pointer-events: none; }
+    .sq.preview-from { box-shadow: inset 0 0 0 3px var(--amber); background-color: rgba(245, 158, 11, 0.35) !important; }
+    .sq.preview-to { box-shadow: inset 0 0 0 3px var(--sky); background-color: rgba(56, 189, 248, 0.42) !important; }
     .sq.legal-hint::after {
       content: ""; position: absolute; width: 30%; height: 30%; border-radius: 50%;
       background: rgba(15, 23, 42, 0.38); pointer-events: none; z-index: 3;
@@ -271,6 +273,17 @@
       padding: 10px 0; border-bottom: 1px solid var(--border);
     }
     .setting-row:last-child { border-bottom: none; }
+    .move-log {
+      margin-top: 10px; max-height: 120px; overflow-y: auto;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+      font-family: var(--font-mono); color: var(--text-muted);
+    }
+    .move-log-row { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(51,65,85,0.35); }
+    .move-log-row:last-child { border-bottom: none; }
+    .move-log-num { color: var(--text-dim); min-width: 24px; }
+    .move-log-w { color: var(--emerald); flex: 1; }
+    .move-log-b { color: var(--sky); flex: 1; }
     .small-muted { font-size: 12px; color: var(--text-dim); }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
@@ -375,6 +388,14 @@
               <button id="btn-gate-reveal" class="btn btn-sm btn-secondary">👀 Reveal Answer</button>
               <span class="small-muted">Adjust cards in ⚙️ Settings</span>
             </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="small-muted" style="font-weight:700;">📜 Move History (Auto-Saved)</span>
+              <span id="save-indicator" class="small-muted" style="color:var(--emerald);">💾 Saved</span>
+            </div>
+            <div id="move-log" class="move-log">No moves yet. Your game saves automatically after every move.</div>
           </div>
         </div>
       </div>
@@ -627,6 +648,16 @@
         <input id="set-gemini-key" class="input-field" type="password" placeholder="AIza..." />
       </div>
 
+      <div style="padding-top:10px; margin-top:10px; border-top:1px solid var(--border);">
+        <div style="font-size:13px; font-weight:700; margin-bottom:4px;">💾 Progress Backup</div>
+        <div class="small-muted" style="margin-bottom:8px;">Your game, XP, streak &amp; flashcards auto-save on this phone. Export a backup anytime if you switch phones.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-export-data" class="btn btn-sm btn-secondary">📤 Export Backup</button>
+          <button id="btn-import-data" class="btn btn-sm btn-secondary">📥 Import Backup</button>
+          <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
       </div>
@@ -767,14 +798,98 @@
         depth: 10,
         geminiKey: ""
       });
-      var stats = safeGet("je_stats_v2", { xp: 0, streak: 1 });
+      var stats = safeGet("je_stats_v2", { xp: 0, streak: 1, lastActiveDate: "" });
       var deck = safeGet("je_deck_v2", DEFAULT_DECK);
+      var solvedTactics = safeGet("je_tactics_v2", {});
 
       var gateCleared = 0;
       var currentGateCard = null;
       var engineLabel = "Local Engine";
       var lastBestLine = "";
       var lastEvalCp = 0;
+      var lastCoachData = null;
+
+      function getTodayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function updateDailyStreak() {
+        var today = getTodayKey();
+        if (stats.lastActiveDate === today) return;
+        if (stats.lastActiveDate) {
+          var prev = new Date(stats.lastActiveDate + "T00:00:00");
+          var curr = new Date(today + "T00:00:00");
+          var diffDays = Math.round((curr - prev) / 86400000);
+          if (diffDays === 1) stats.streak = (stats.streak || 0) + 1;
+          else if (diffDays > 1) stats.streak = 1;
+        } else {
+          stats.streak = stats.streak || 1;
+        }
+        stats.lastActiveDate = today;
+        safeSet("je_stats_v2", stats);
+        var stEl = document.getElementById("stat-streak");
+        if (stEl) stEl.textContent = String(stats.streak);
+      }
+
+      function saveGameState() {
+        var payload = {
+          fen: toFEN(mainGame),
+          history: mainGame.history,
+          lastMove: mainGame.lastMove,
+          gateCleared: gateCleared,
+          lastCoach: lastCoachData,
+          lastEvalCp: lastEvalCp,
+          savedAt: Date.now()
+        };
+        safeSet("je_game_v2", payload);
+        var ind = document.getElementById("save-indicator");
+        if (ind) {
+          ind.textContent = "💾 Saved";
+          setTimeout(function () { if (ind) ind.textContent = "💾 Auto-saved"; }, 1200);
+        }
+        renderMoveLog();
+      }
+
+      function loadSavedGameState() {
+        var saved = safeGet("je_game_v2", null);
+        if (!saved || !saved.fen) return false;
+        try {
+          mainGame = createGame(saved.fen);
+          mainGame.history = Array.isArray(saved.history) ? saved.history : [];
+          mainGame.lastMove = saved.lastMove || null;
+          gateCleared = typeof saved.gateCleared === "number" ? saved.gateCleared : 0;
+          lastCoachData = saved.lastCoach || null;
+          if (typeof saved.lastEvalCp === "number") updateEvalUI(saved.lastEvalCp, "");
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderMoveLog() {
+        var logEl = document.getElementById("move-log");
+        if (!logEl) return;
+        if (!mainGame.history || !mainGame.history.length) {
+          logEl.textContent = "No moves yet. Your game saves automatically after every move.";
+          return;
+        }
+        logEl.innerHTML = "";
+        for (var i = 0; i < mainGame.history.length; i += 2) {
+          var wMove = mainGame.history[i];
+          var bMove = mainGame.history[i + 1];
+          var row = document.createElement("div");
+          row.className = "move-log-row";
+          var wText = wMove ? (wMove.es || moveToSpanish(wMove)) : "";
+          var bText = bMove ? (bMove.es || moveToSpanish(bMove)) : "";
+          row.innerHTML =
+            "<span class='move-log-num'>" + (Math.floor(i / 2) + 1) + ".</span>" +
+            "<span class='move-log-w'>" + wText + "</span>" +
+            "<span class='move-log-b'>" + bText + "</span>";
+          logEl.appendChild(row);
+        }
+        logEl.scrollTop = logEl.scrollHeight;
+      }
 
       /* =====================================================================
          4. SELF-CONTAINED VANILLA JS CHESS ENGINE
@@ -945,7 +1060,8 @@
         g.halfmove = (p.type === "P" || captured) ? 0 : g.halfmove + 1;
         if (g.turn === "b") g.fullmove++;
         g.turn = g.turn === "w" ? "b" : "w";
-        g.lastMove = { from: m.from, to: m.to, piece: p.type, captured: captured ? captured.type : null, castle: m.castle || null };
+        var esLabel = (m.castle === "K") ? "Enroque corto" : (m.castle === "Q") ? "Enroque largo" : ((PIECE_ES[p.type] || "Pieza") + (captured ? " captura en " : " a ") + m.to);
+        g.lastMove = { from: m.from, to: m.to, piece: p.type, color: p.color, captured: captured ? captured.type : null, castle: m.castle || null, es: esLabel };
         g.history.push(g.lastMove);
         return g.lastMove;
       }
@@ -1072,16 +1188,18 @@
         return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       }
 
-      function parseSpanishMove(raw, g) {
+      function parseSpanishMoveCandidates(raw, g) {
         var t = normalizeText(raw);
         var legal = generateLegalMoves(g);
-        if (!legal.length) return null;
+        if (!legal.length) return [];
 
         if (/enroque\s*corto|o-o\b|0-0\b/.test(t) && !/largo|o-o-o|0-0-0/.test(t)) {
-          return legal.find(function (m) { return m.castle === "K"; }) || null;
+          var ck = legal.find(function (m) { return m.castle === "K"; });
+          return ck ? [ck] : [];
         }
         if (/enroque\s*largo|o-o-o|0-0-0/.test(t)) {
-          return legal.find(function (m) { return m.castle === "Q"; }) || null;
+          var cq = legal.find(function (m) { return m.castle === "Q"; });
+          return cq ? [cq] : [];
         }
 
         // Convert spoken Spanish numbers to digits
@@ -1092,18 +1210,18 @@
         t = t.replace(/\b([a-h])\s+([1-8])\b/g, "$1$2");
 
         var sqMatches = t.match(/\b[a-h][1-8]\b/g);
-        if (!sqMatches || !sqMatches.length) return null;
+        if (!sqMatches || !sqMatches.length) return [];
 
         var targetSq = sqMatches[sqMatches.length - 1];
         var fromSq = sqMatches.length >= 2 ? sqMatches[0] : null;
 
         var pieceType = null;
-        if (/\b(caballo|knight)\b/.test(t)) pieceType = "N";
-        else if (/\b(alfil|bishop)\b/.test(t)) pieceType = "B";
-        else if (/\b(torre|rook)\b/.test(t)) pieceType = "R";
+        if (/\b(caballo|caballos|knight)\b/.test(t)) pieceType = "N";
+        else if (/\b(alfil|alfiles|al fin|bishop)\b/.test(t)) pieceType = "B";
+        else if (/\b(torre|torres|rook)\b/.test(t)) pieceType = "R";
         else if (/\b(dama|reina|queen)\b/.test(t)) pieceType = "Q";
         else if (/\b(rey|king)\b/.test(t)) pieceType = "K";
-        else if (/\b(peon|pawn)\b/.test(t)) pieceType = "P";
+        else if (/\b(peon|peones|pion|peor|leon|pawn)\b/.test(t)) pieceType = "P";
 
         var candidates = legal.filter(function (m) {
           if (m.to !== targetSq) return false;
@@ -1112,10 +1230,12 @@
           return true;
         });
 
-        if (!candidates.length && !pieceType) {
-          candidates = legal.filter(function (m) { return m.to === targetSq && m.piece === "P"; });
-        }
-        return candidates[0] || null;
+        return candidates;
+      }
+
+      function parseSpanishMove(raw, g) {
+        var list = parseSpanishMoveCandidates(raw, g);
+        return list[0] || null;
       }
 
       function moveToSpanish(m) {
@@ -1202,6 +1322,8 @@
         document.getElementById("coach-english").textContent = enText;
         document.getElementById("coach-grammar-tip").textContent = grammarTip || "";
         esBox.dataset.raw = esText;
+        lastCoachData = { es: esText, en: enText, tip: grammarTip || "" };
+        if (mainGame && mainGame.history && mainGame.history.length > 0) saveGameState();
         if (autoSpeak) speakSpanish(esText);
       }
 
@@ -1297,6 +1419,7 @@
          ===================================================================== */
       var mainGame = createGame();
       var selectedSq = null;
+      var pendingMove = null;
       var aiThinking = false;
 
       function isTurnLocked() {
@@ -1317,6 +1440,10 @@
               cell.className = "sq " + ((row + col) % 2 === 0 ? "light" : "dark");
               if (selSq === sqName) cell.classList.add("selected");
               if (g.lastMove && (g.lastMove.from === sqName || g.lastMove.to === sqName)) cell.classList.add("last-move");
+              if (containerId === "main-board" && pendingMove) {
+                if (pendingMove.from === sqName) cell.classList.add("preview-from");
+                if (pendingMove.to === sqName) cell.classList.add("preview-to");
+              }
               if (legalTargets.indexOf(sqName) >= 0) cell.classList.add("legal-hint");
 
               if (col === 0) {
@@ -1442,12 +1569,77 @@
         }
       }
 
+      function clearPendingMove() {
+        pendingMove = null;
+        renderBoard("main-board", mainGame, selectedSq, handleMainSquareClick);
+      }
+
+      function showMoveConfirmation(m) {
+        pendingMove = m;
+        renderBoard("main-board", mainGame, null, handleMainSquareClick);
+        var phrase = moveToSpanish(m);
+        var icon = UNICODE_PIECES["w" + m.piece] || "";
+        var box = document.getElementById("move-feedback");
+        box.className = "feedback-banner feedback-amber";
+        box.innerHTML =
+          "<div style='width:100%;'>" +
+            "<div style='font-weight:800; margin-bottom:8px;'>Confirm move: " + icon + " " + phrase + " (" + m.from + " → " + m.to + ")</div>" +
+            "<div style='display:flex; gap:8px; flex-wrap:wrap;'>" +
+              "<button class='btn btn-sm btn-primary' id='btn-confirm-move'>✅ Confirm</button>" +
+              "<button class='btn btn-sm btn-secondary' id='btn-confirm-speak'>🔊</button>" +
+              "<button class='btn btn-sm btn-secondary' id='btn-cancel-move'>✕ Cancel</button>" +
+            "</div>" +
+          "</div>";
+        document.getElementById("btn-confirm-move").addEventListener("click", function () {
+          document.getElementById("move-input").value = "";
+          executePlayerMove(m);
+        });
+        document.getElementById("btn-confirm-speak").addEventListener("click", function () {
+          speakSpanish(phrase);
+        });
+        document.getElementById("btn-cancel-move").addEventListener("click", function () {
+          clearPendingMove();
+          box.className = "hidden";
+          document.getElementById("move-input").focus();
+        });
+      }
+
+      function showMoveChoices(candidates) {
+        pendingMove = null;
+        renderBoard("main-board", mainGame, null, handleMainSquareClick);
+        var box = document.getElementById("move-feedback");
+        box.className = "feedback-banner feedback-amber";
+        box.innerHTML = "<div style='width:100%;'><div style='font-weight:800; margin-bottom:8px;'>Which move did you mean? Tap to confirm:</div><div id='choice-btn-row' style='display:flex; gap:6px; flex-wrap:wrap;'></div></div>";
+        var row = document.getElementById("choice-btn-row");
+        candidates.forEach(function (m) {
+          var btn = document.createElement("button");
+          btn.className = "btn btn-sm btn-primary";
+          btn.textContent = (UNICODE_PIECES["w" + m.piece] || "") + " " + moveToSpanish(m) + " (" + m.from + "→" + m.to + ")";
+          btn.addEventListener("click", function () {
+            document.getElementById("move-input").value = "";
+            executePlayerMove(m);
+          });
+          row.appendChild(btn);
+        });
+        var cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn btn-sm btn-secondary";
+        cancelBtn.textContent = "✕ Cancel";
+        cancelBtn.addEventListener("click", function () {
+          clearPendingMove();
+          box.className = "hidden";
+          document.getElementById("move-input").focus();
+        });
+        row.appendChild(cancelBtn);
+      }
+
       async function executePlayerMove(m) {
         selectedSq = null;
+        pendingMove = null;
         applyMoveRaw(mainGame, m);
         var phrase = moveToSpanish(m);
         showMoveFeedback("feedback-emerald", "✅ " + phrase, phrase);
         addXP(15);
+        saveGameState();
         renderBoard("main-board", mainGame, null, handleMainSquareClick);
         updateTurnUI();
 
@@ -1474,6 +1666,7 @@
 
           aiThinking = false;
           gateCleared = 0;
+          saveGameState();
           setupGateCard();
           renderBoard("main-board", mainGame, null, handleMainSquareClick);
           updateTurnUI();
@@ -1490,13 +1683,17 @@
         var input = document.getElementById("move-input");
         var raw = input.value.trim();
         if (!raw) return;
-        var mv = parseSpanishMove(raw, mainGame);
-        if (!mv) {
-          showMoveFeedback("feedback-red", "❌ Couldn't match a legal move. Try e.g. \"Peón a e4\" or \"Caballo a f3\".");
+        var candidates = parseSpanishMoveCandidates(raw, mainGame);
+        if (!candidates.length) {
+          clearPendingMove();
+          showMoveFeedback("feedback-red", "❌ Couldn't match a legal move for \"" + raw + "\". Try e.g. \"Peón a e4\" or \"Caballo a f3\".");
           return;
         }
-        input.value = "";
-        executePlayerMove(mv);
+        if (candidates.length === 1) {
+          showMoveConfirmation(candidates[0]);
+        } else {
+          showMoveChoices(candidates);
+        }
       }
 
       /* =====================================================================
@@ -1512,8 +1709,10 @@
         }
         panel.classList.remove("hidden");
         document.getElementById("gate-progress").textContent = gateCleared + "/" + needed;
-        var idx = Math.floor(Math.random() * deck.length);
-        currentGateCard = deck[idx];
+        var duePool = getDueCards();
+        var pool = duePool.length ? duePool : deck;
+        var idx = Math.floor(Math.random() * pool.length);
+        currentGateCard = pool[idx];
         document.getElementById("gate-prompt").textContent = "How do you say: \"" + currentGateCard.en + "\"?";
         document.getElementById("gate-hint").textContent = "Example: " + (currentGateCard.exEn || "");
         document.getElementById("gate-input").value = "";
@@ -1527,7 +1726,13 @@
         var fb = document.getElementById("gate-feedback");
         if (ans === target || (ans.length >= 3 && target.indexOf(ans) >= 0)) {
           gateCleared++;
+          currentGateCard.reps = (currentGateCard.reps || 0) + 1;
+          currentGateCard.interval = Math.min(30, Math.max(1, (currentGateCard.interval || 1) * 2));
+          currentGateCard.due = Date.now() + currentGateCard.interval * 86400000;
+          safeSet("je_deck_v2", deck);
+          renderDeckTab();
           addXP(10);
+          saveGameState();
           speakSpanish(currentGateCard.es);
           fb.className = "feedback-banner feedback-emerald";
           fb.textContent = "✅ ¡Correcto! " + currentGateCard.es + " (" + currentGateCard.ph + ")";
@@ -1565,7 +1770,7 @@
           card.className = "card";
           card.innerHTML =
             "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
-              "<div style='font-size:17px; font-weight:800; color:var(--emerald);'>" + c.es + "</div>" +
+              "<div style='font-size:17px; font-weight:800; color:var(--emerald);'>" + c.es + (c.reps ? " <span style='font-size:11px; color:var(--amber);'>✓" + c.reps + "</span>" : "") + "</div>" +
               "<button class='btn btn-sm btn-secondary'>🔊</button>" +
             "</div>" +
             "<div class='phonetic-text'>" + (c.ph || "") + "</div>" +
@@ -1656,7 +1861,7 @@
         tacticIdx = (idx + TACTICS.length) % TACTICS.length;
         var t = TACTICS[tacticIdx];
         tacticGame = createGame(t.fen);
-        document.getElementById("tactic-title").textContent = t.title;
+        document.getElementById("tactic-title").textContent = t.title + (solvedTactics[tacticIdx] ? " ✅" : "");
         document.getElementById("tactic-sub").textContent = t.sub;
         document.getElementById("tactic-sentence").textContent = t.sentence;
         document.getElementById("tactic-en").textContent = t.en;
@@ -1706,6 +1911,7 @@
 
       function addXP(pts) {
         stats.xp += pts;
+        updateDailyStreak();
         safeSet("je_stats_v2", stats);
         document.getElementById("stat-xp").textContent = String(stats.xp);
       }
@@ -1750,18 +1956,29 @@
         document.getElementById("stat-xp").textContent = String(stats.xp || 0);
         document.getElementById("stat-streak").textContent = String(stats.streak || 1);
 
+        var resumed = loadSavedGameState();
+
         // Render boards IMMEDIATELY before any async calls
         renderBoard("main-board", mainGame, null, handleMainSquareClick);
+        renderMoveLog();
         loadTactic(0);
         renderPronGuide();
         renderDeckTab();
         applySettingsUI();
 
-        renderCoachCommentary(
-          "¡Hola! Completa la tarjeta abajo para desbloquear tu turno y escribe tu primera jugada en español, como \"Peón a e4\".",
-          "Hello! Complete the card below to unlock your turn and type your first move in Spanish, like \"Peón a e4\".",
-          "Tap any underlined word to hear it and save it."
-        );
+        if (resumed && lastCoachData && lastCoachData.es) {
+          var prevAuto = autoSpeak;
+          autoSpeak = false;
+          renderCoachCommentary(lastCoachData.es, lastCoachData.en || "", lastCoachData.tip || "");
+          autoSpeak = prevAuto;
+          if (mainGame.history.length > 0) showToast("♟️ Resumed your saved game (" + mainGame.history.length + " moves)");
+        } else {
+          renderCoachCommentary(
+            "¡Hola! Completa la tarjeta abajo para desbloquear tu turno y escribe tu primera jugada en español, como \"Peón a e4\".",
+            "Hello! Complete the card below to unlock your turn and type your first move in Spanish, like \"Peón a e4\".",
+            "Tap any underlined word to hear it and save it."
+          );
+        }
 
         // Tabs
         document.querySelectorAll(".tab-btn").forEach(function (btn) {
@@ -1804,8 +2021,12 @@
         document.getElementById("btn-new-game").addEventListener("click", function () {
           mainGame = createGame();
           selectedSq = null;
+          pendingMove = null;
+          document.getElementById("move-feedback").className = "hidden";
           aiThinking = false;
           gateCleared = 0;
+          lastCoachData = null;
+          saveGameState();
           setupGateCard();
           renderBoard("main-board", mainGame, null, handleMainSquareClick);
           updateTurnUI();
@@ -1823,6 +2044,7 @@
             showToast("🎤 Listening in Spanish...");
             rec.onresult = function (ev) {
               var transcript = ev.results[0][0].transcript;
+              showToast('🎤 Heard: "' + transcript + '"');
               document.getElementById("move-input").value = transcript;
               submitSpanishMove();
             };
@@ -1893,7 +2115,9 @@
             var c = reviewQueue[reviewIdx];
             if (c) {
               var mult = { again: 0.001, hard: 0.5, good: 1, easy: 4 }[btn.dataset.rate] || 1;
+              c.interval = mult;
               c.due = Date.now() + mult * 86400000;
+              if (btn.dataset.rate !== "again") c.reps = (c.reps || 0) + 1;
               safeSet("je_deck_v2", deck);
             }
             reviewIdx++;
@@ -1915,6 +2139,9 @@
             renderBoard("tactics-board", tacticGame, null, function () {});
             fb.className = "feedback-banner feedback-emerald";
             fb.textContent = "✅ ¡Excelente! Puzzle solved! +20 XP";
+            solvedTactics[tacticIdx] = true;
+            safeSet("je_tactics_v2", solvedTactics);
+            document.getElementById("tactic-title").textContent = t.title + " ✅";
             addXP(20);
             if (autoSpeak) speakSpanish("¡Excelente jugada!");
           } else {
@@ -1963,6 +2190,51 @@
           applySettingsUI();
           document.getElementById("settings-modal").classList.add("hidden");
           showToast("✅ Settings saved!");
+        });
+
+        document.getElementById("btn-export-data").addEventListener("click", function () {
+          var backup = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            settings: settings,
+            stats: stats,
+            deck: deck,
+            tactics: solvedTactics,
+            game: safeGet("je_game_v2", null)
+          };
+          var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "jaque-espanol-backup.json";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast("📤 Backup downloaded!");
+        });
+
+        document.getElementById("btn-import-data").addEventListener("click", function () {
+          document.getElementById("import-file-input").click();
+        });
+
+        document.getElementById("import-file-input").addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var data = JSON.parse(reader.result);
+              if (data.settings) { settings = data.settings; safeSet("je_settings_v2", settings); }
+              if (data.stats) { stats = data.stats; safeSet("je_stats_v2", stats); }
+              if (Array.isArray(data.deck)) { deck = data.deck; safeSet("je_deck_v2", deck); }
+              if (data.tactics) { solvedTactics = data.tactics; safeSet("je_tactics_v2", solvedTactics); }
+              if (data.game) { safeSet("je_game_v2", data.game); }
+              showToast("📥 Backup restored! Reloading...");
+              setTimeout(function () { location.reload(); }, 800);
+            } catch (e) {
+              showToast("❌ Invalid backup file.");
+            }
+          };
+          reader.readAsText(file);
         });
 
         window.addEventListener("resize", resizeBoards);

@@ -1269,14 +1269,25 @@
         el.className = "status-pill " + cls;
       }
 
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 4500) : null;
+        try {
+          var opts = Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {});
+          return await fetch(url, opts);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
       async function queryStockfish(fen) {
         var depth = Number(settings.depth) || 10;
         try {
-          var res = await fetch("https://chess-api.com/v1", {
+          var res = await fetchWithTimeout("https://chess-api.com/v1", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fen: fen, depth: depth })
-          });
+          }, 4500);
           if (res.ok) {
             var data = await res.json();
             if (data && data.move) {
@@ -1289,7 +1300,7 @@
         } catch (e) {}
 
         try {
-          var res2 = await fetch("https://stockfish.online/api/s/v2.php?fen=" + encodeURIComponent(fen) + "&depth=" + Math.min(depth, 12));
+          var res2 = await fetchWithTimeout("https://stockfish.online/api/s/v2.php?fen=" + encodeURIComponent(fen) + "&depth=" + Math.min(depth, 12), {}, 4500);
           if (res2.ok) {
             var d2 = await res2.json();
             if (d2 && d2.success && d2.bestmove) {
@@ -1649,13 +1660,22 @@
           return;
         }
 
+        generateCoachCommentary(m, mainGame);
+        await runAIMove();
+      }
+
+      async function runAIMove() {
+        if (aiThinking || mainGame.turn !== "b") return;
+        var blackMoves = generateLegalMoves(mainGame);
+        if (!blackMoves.length) {
+          updateTurnUI();
+          return;
+        }
         aiThinking = true;
         updateTurnUI();
-
-        var sf = await queryStockfish(toFEN(mainGame));
-        generateCoachCommentary(m, mainGame);
-
-        setTimeout(function () {
+        try {
+          var sf = await queryStockfish(toFEN(mainGame));
+          await new Promise(function (resolve) { setTimeout(resolve, 450); });
           var aiMove = null;
           if (sf && sf.uci && sf.uci.length >= 4) {
             var from = sf.uci.slice(0, 2), to = sf.uci.slice(2, 4);
@@ -1663,14 +1683,19 @@
           }
           if (!aiMove) aiMove = pickLocalAIMove(mainGame);
           if (aiMove) applyMoveRaw(mainGame, aiMove);
-
-          aiThinking = false;
           gateCleared = 0;
           saveGameState();
+        } catch (e) {
+          var fallbackMove = pickLocalAIMove(mainGame);
+          if (fallbackMove) applyMoveRaw(mainGame, fallbackMove);
+          gateCleared = 0;
+          saveGameState();
+        } finally {
+          aiThinking = false;
           setupGateCard();
           renderBoard("main-board", mainGame, null, handleMainSquareClick);
           updateTurnUI();
-        }, 650);
+        }
       }
 
       function submitSpanishMove() {
@@ -2238,7 +2263,11 @@
         });
 
         window.addEventListener("resize", resizeBoards);
-        queryStockfish(toFEN(mainGame));
+        if (mainGame.turn === "b") {
+          runAIMove();
+        } else {
+          queryStockfish(toFEN(mainGame));
+        }
       }
 
       if (document.readyState === "loading") {
